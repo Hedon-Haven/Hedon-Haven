@@ -5,9 +5,9 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   dynamic_color
-  flutter_js
   fvp
   irondash_engine_context
+  quickjs_engine
   screen_retriever_windows
   super_native_extensions
   url_launcher_windows
