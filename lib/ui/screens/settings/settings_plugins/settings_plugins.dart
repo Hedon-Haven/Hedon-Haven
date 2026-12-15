@@ -169,36 +169,13 @@ class _PluginsScreenState extends State<PluginsScreen> {
         data != null ? data.$1 is CustomException : false;
     final String errorMessage =
         data != null ? "${data.$1}\n\n${data.$2}" : "Unknown error!?";
-    showDialog(
+    showDialog<bool>(
         context: context,
         builder: (BuildContext context) => ThemedDialog(
             title: "Plugin initialization error",
             // TODO: Add a link to proxy settings in case of AgeGateException or BannedCountryException
             primaryText: customException ? "Ok" : "Report bug",
-            onPrimary: () {
-              if (customException) {
-                Navigator.pop(context);
-              } else {
-                // TODO: Prevent user from submitting a duplicate report
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    settings: RouteSettings(name: "/bug-report"),
-                    builder: (context) => BugReportScreen(
-                        submissionType: SubmissionType.userApproved,
-                        bugReportsList: [
-                          PluginBugReport(
-                              navigatorPath: navigatorPathObserver.currentPath,
-                              error: data!.$1,
-                              stackTrace: data.$2.toString(),
-                              pluginCodeName: plugin.codeName,
-                              isBundledPlugin: plugin.isBundledPlugin,
-                              debugObject: {})
-                        ]),
-                  ),
-                ).then((value) => Navigator.pop(context));
-              }
-            },
+            onPrimary: () => Navigator.pop(context, !customException),
             secondaryText: customException ? null : "Close",
             onSecondary: () => customException ? null : Navigator.pop(context),
             content: Column(
@@ -229,7 +206,28 @@ class _PluginsScreenState extends State<PluginsScreen> {
                               fillColor: Theme.of(context).colorScheme.surface,
                               hoverColor:
                                   Theme.of(context).colorScheme.surface)))
-                ])));
+                ]))).then((reportBug) {
+      if (reportBug == true && mounted) {
+        // TODO: Prevent user from submitting a duplicate report
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            settings: RouteSettings(name: "/bug-report"),
+            builder: (context) => BugReportScreen(
+                submissionType: SubmissionType.userApproved,
+                bugReportsList: [
+                  PluginBugReport(
+                      navigatorPath: navigatorPathObserver.currentPath,
+                      error: data!.$1,
+                      stackTrace: data.$2.toString(),
+                      pluginCodeName: plugin.codeName,
+                      isBundledPlugin: plugin.isBundledPlugin,
+                      debugObject: {})
+                ]),
+          ),
+        );
+      }
+    });
   }
 
   void showPluginUpdateDialog(PluginInterface plugin) {

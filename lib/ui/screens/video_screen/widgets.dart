@@ -817,13 +817,22 @@ Widget buildComment(BuildContext context, VideoPlayerScreenState vps,
                       ListTile(
                         leading: const Icon(Icons.person),
                         title: const Text("Go to author page"),
-                        onTap: () => vps.openCommentAuthor(comment),
+                        onTap: () =>
+                            vps.openCommentAuthor(comment).then((_) {
+                              if (context.mounted) Navigator.of(context).pop();
+                            }),
                       ),
                       ListTile(
                           leading: const Icon(Icons.bug_report),
                           title: const Text("Create bug report"),
                           onTap: () =>
-                              vps.createManualBugReportForComment(comment))
+                              vps
+                                  .createManualBugReportForComment(comment)
+                                  .then((_) {
+                                if (context.mounted) {
+                                  Navigator.of(context).pop();
+                                }
+                              }))
                     ],
                   ));
             });

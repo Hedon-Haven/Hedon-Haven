@@ -235,30 +235,20 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   }
 
   void openCommentAvatarInFullscreen(UniversalComment comment) {
-    showDialog(
+    showDialog<bool>(
         context: context,
         builder: (BuildContext context) => ThemedDialog(
             title: "Avatar image",
             primaryText: "Close",
             onPrimary: () => Navigator.pop(context),
             secondaryText: "Go to author page",
-            onSecondary: () async {
-              await beforeNavigate();
-              if (context.mounted) {
-                await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                        settings: RouteSettings(name: "/author_page"),
-                        builder: (context) => AuthorPageScreen(
-                            authorPage: comment.plugin!
-                                .getAuthorPage(comment.authorID!),
-                            authorID: comment.authorID!)));
-              }
-              if (context.mounted) Navigator.of(context).pop();
-            },
+            onSecondary: () => Navigator.pop(context, true),
             content: SingleChildScrollView(
                 child: SafeNetworkImage(
-                    url: comment.profilePicture, fit: BoxFit.contain))));
+                    url: comment.profilePicture,
+                    fit: BoxFit.contain)))).then((openAuthor) {
+      if (openAuthor == true) openCommentAuthor(comment);
+    });
   }
 
   void shareVideo() async {
@@ -338,7 +328,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
     SharePlus.instance.share(ShareParams(uri: commentUri));
   }
 
-  void openCommentAuthor(UniversalComment comment) async {
+  Future<void> openCommentAuthor(UniversalComment comment) async {
     await beforeNavigate();
     if (mounted) {
       await Navigator.push(
@@ -349,10 +339,9 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                   authorPage: comment.plugin!.getAuthorPage(comment.authorID!),
                   authorID: comment.authorID!)));
     }
-    if (mounted) Navigator.of(context).pop();
   }
 
-  void createManualBugReportForComment(UniversalComment comment) async {
+  Future<void> createManualBugReportForComment(UniversalComment comment) async {
     await beforeNavigate();
     if (mounted) {
       await Navigator.push(
@@ -374,7 +363,6 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
         ),
       );
     }
-    if (mounted) Navigator.of(context).pop();
   }
 
   void commentsScrollListener({bool forceLoad = false}) async {

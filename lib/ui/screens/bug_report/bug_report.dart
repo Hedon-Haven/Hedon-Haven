@@ -89,48 +89,46 @@ class _BugReportScreenState extends State<BugReportScreen>
   }
 
   void showEmptyWarning() {
-    showDialog(
-        context: context,
-        builder: (BuildContext context) => ThemedDialog(
-            title: "Create empty bug report?",
-            primaryText: "Continue",
-            onPrimary: () => Navigator.of(context).pop(),
-            secondaryText: "Cancel report",
-            onSecondary: () {
-              // Close dialog
-              Navigator.of(context).pop();
-              // Go back a screen
-              Navigator.of(context).pop(<BugReport>[]);
-            },
-            content: const Text(
-                "Long press anything in the app to create a more specific "
-                "bug report.\n\n"
-                "Ignore this message if you want to create a suggestion.")));
+    showDialog<bool>(
+            context: context,
+            builder: (BuildContext context) => ThemedDialog(
+                title: "Create empty bug report?",
+                primaryText: "Continue",
+                onPrimary: () => Navigator.of(context).pop(),
+                secondaryText: "Cancel report",
+                onSecondary: () => Navigator.of(context).pop(true),
+                content: const Text(
+                    "Long press anything in the app to create a more specific "
+                    "bug report.\n\n"
+                    "Ignore this message if you want to create a suggestion.")))
+        .then((cancel) {
+      // Go back a screen
+      if (cancel == true && mounted) Navigator.of(context).pop(<BugReport>[]);
+    });
   }
 
   void showUnexpectedErrorWarning() {
-    showDialog(
+    showDialog<bool>(
         context: context,
         builder: (BuildContext context) => ThemedDialog(
             title: "An unexpected error has occurred",
             primaryText: "Continue",
             onPrimary: () => Navigator.of(context).pop(),
             secondaryText: "Cancel report",
-            onSecondary: () {
-              // Close dialog
-              Navigator.of(context).pop();
-              // Go back a screen
-              Navigator.of(context).pop(<BugReport>[]);
-            },
+            onSecondary: () => Navigator.of(context).pop(true),
             content: const Text(
                 "An unexpected error has occurred in the app. Please submit "
                 "this bug report to help fix it. Check the "
-                "\"App bug reports\" section for more details.")));
+                "\"App bug reports\" section for more details."))).then(
+        (cancel) {
+      // Go back a screen
+      if (cancel == true && mounted) Navigator.of(context).pop(<BugReport>[]);
+    });
   }
 
   void handlePop(bool goingToPop) {
     if (!goingToPop) {
-      showDialog(
+      showDialog<bool>(
           context: context,
           builder: (BuildContext context) {
             return ThemedDialog(
@@ -138,15 +136,15 @@ class _BugReportScreenState extends State<BugReportScreen>
               primaryText: "Stay",
               onPrimary: () => Navigator.of(context).pop(),
               secondaryText: "Cancel bug report",
-              onSecondary: () {
-                allowPop = true;
-                // close popup
-                Navigator.of(context).pop();
-                // Go back a screen
-                Navigator.of(context).pop(<BugReport>[]);
-              },
+              onSecondary: () => Navigator.of(context).pop(true),
             );
-          });
+          }).then((cancel) {
+        if (cancel == true && mounted) {
+          allowPop = true;
+          // Go back a screen
+          Navigator.of(context).pop(<BugReport>[]);
+        }
+      });
     }
   }
 

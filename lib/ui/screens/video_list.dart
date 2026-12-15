@@ -179,9 +179,9 @@ class _VideoListState extends State<VideoList> {
     super.dispose();
   }
 
-  void createModalBugReport(int index) {
+  Future<void> createModalBugReport(int index) {
     // Ignore return value of bug report due to manual init
-    Navigator.push(
+    return Navigator.push(
       context,
       MaterialPageRoute(
         settings: RouteSettings(name: "/bug-report"),
@@ -198,7 +198,7 @@ class _VideoListState extends State<VideoList> {
           ],
         ),
       ),
-    ).then((value) => Navigator.of(context).pop());
+    );
   }
 
   void loadVideoResults() async {
@@ -800,7 +800,9 @@ class _VideoListState extends State<VideoList> {
               ListTile(
                 leading: const Icon(Icons.bug_report),
                 title: const Text("Create bug report"),
-                onTap: () => createModalBugReport(index),
+                onTap: () => createModalBugReport(index).then((_) {
+                  if (context.mounted) Navigator.of(context).pop();
+                }),
               ),
             ]));
           });

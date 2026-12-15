@@ -45,8 +45,8 @@ class _Install3rdPartyPluginScreenState
     });
   }
 
-  void showThirdPartyWarning() async {
-    await showDialog(
+  void showThirdPartyWarning() {
+    showDialog<bool>(
         context: context,
         builder: (BuildContext context) {
           return PopScope(
@@ -54,22 +54,23 @@ class _Install3rdPartyPluginScreenState
               child: ThemedDialog(
                 title: "Third party warning",
                 primaryText: "Accept risks and continue",
-                onPrimary: () {
-                  Navigator.pop(context);
-                  thirdPartyPluginWarningShown = true;
-                },
+                onPrimary: () => Navigator.pop(context, true),
                 secondaryText: "Cancel",
-                onSecondary: () {
-                  Navigator.of(context).pop();
-                  Navigator.of(context).pop();
-                },
+                onSecondary: () => Navigator.pop(context, false),
                 content: const Text(
                     "Importing plugins from untrusted sources may put your device at risk! "
                     "The developers of Hedon Haven take no responsibility for any damage or "
                     "unintended consequences of using plugins from untrusted sources.",
                     style: TextStyle(fontWeight: FontWeight.bold)),
               ));
-        });
+        }).then((accepted) {
+      if (accepted == true) {
+        thirdPartyPluginWarningShown = true;
+      } else if (mounted) {
+        // Go back a screen
+        Navigator.pop(context);
+      }
+    });
   }
 
   void showErrorDialog(String title, String message) async {
@@ -149,7 +150,7 @@ class _Install3rdPartyPluginScreenState
         canPop: allowPop || isImportingPlugin != true,
         onPopInvokedWithResult: (goingToPop, __) {
           if (!goingToPop) {
-            showDialog(
+            showDialog<bool>(
                 context: context,
                 builder: (BuildContext context) {
                   return ThemedDialog(
@@ -157,15 +158,15 @@ class _Install3rdPartyPluginScreenState
                     primaryText: "Continue installing",
                     onPrimary: Navigator.of(context).pop,
                     secondaryText: "Cancel installation",
-                    onSecondary: () {
-                      allowPop = true;
-                      // close popup
-                      Navigator.pop(context);
-                      // Go back a screen
-                      Navigator.of(context).pop(false);
-                    },
+                    onSecondary: () => Navigator.pop(context, true),
                   );
-                });
+                }).then((cancel) {
+              if (cancel == true && context.mounted) {
+                allowPop = true;
+                // Go back a screen
+                Navigator.of(context).pop(false);
+              }
+            });
           }
         },
         child: Scaffold(
