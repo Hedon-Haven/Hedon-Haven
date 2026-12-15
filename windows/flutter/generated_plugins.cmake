@@ -4,12 +4,11 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
+  desktop_drop
   dynamic_color
   fvp
-  irondash_engine_context
   quickjs_engine
   screen_retriever_windows
-  super_native_extensions
   url_launcher_windows
   share_plus
   window_manager

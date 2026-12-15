@@ -53,7 +53,7 @@ dependencies:
   animations: ^3.0.0
   path: ^1.9.1
   synchronized: ^3.6.1+1
-  super_drag_and_drop: ^0.10.0-dev.2
+  desktop_drop: ^0.8.4
   receive_sharing_intent: ^1.9.0
   # Fork with a fixed dart:io shim (IoCompatibleClient)
   rhttp:

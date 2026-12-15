@@ -3,12 +3,11 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  desktop_drop
   dynamic_color
   fvp
-  irondash_engine_context
   quickjs_engine
   screen_retriever_linux
-  super_native_extensions
   url_launcher_linux
   window_manager
 )

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:rhttp/rhttp.dart';
 import 'package:secure_app_switcher/secure_app_switcher.dart';
-import 'package:super_drag_and_drop/super_drag_and_drop.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '/services/analytics_manager.dart';
@@ -344,9 +344,7 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
     setState(() {});
   }
 
-  Future<void> handleDroppedLink(PerformDropEvent event) async {
-    final reader = event.session.items.first.dataReader!;
-
+  Future<void> handleDroppedLink(DropDoneDetails details) async {
     // Only accept http and https links, wherever the uri came from
     void openIfValid(Uri? uri) {
       if (uri != null && (uri.scheme == "https" || uri.scheme == "http")) {
@@ -365,26 +363,8 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
       }
     }
 
-    reader.getValue(Formats.htmlText, (html) {
-      // Try extracting the link from the html anchor first (most reliable on Linux)
-      final href = RegExp(r'href="([^"]+)"').firstMatch(html ?? "")?.group(1);
-      if (href != null) {
-        openIfValid(Uri.tryParse(href));
-      } else {
-        // Fallback: no usable html link found, try plain text instead
-        reader.getValue(
-            Formats.plainText, (text) => openIfValid(Uri.tryParse(text ?? "")),
-            onError: (error) {
-          logger.e("Error reading dropped link: $error");
-          showToastViaOverlay("Error reading dropped link: $error",
-              materialAppKey.currentState!.overlay!, 5);
-        });
-      }
-    }, onError: (error) {
-      logger.e("Error reading dropped link: $error");
-      showToastViaOverlay("Error reading dropped link: $error",
-          materialAppKey.currentState!.overlay!, 5);
-    });
+    // Dropped links are delivered as the path of a file item
+    openIfValid(Uri.tryParse(details.files.firstOrNull?.path ?? ""));
   }
 
   Future<void> handleSharedLink(
@@ -462,24 +442,15 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
                   ]);
                 },
                 */
-                home: DropRegion(
-                  // Formats this region can accept.
-                  formats: [Formats.htmlText, Formats.plainText],
-                  hitTestBehavior: HitTestBehavior.opaque,
-                  // Cannot properly test for https/http here due to callback nature of onDropOver
-                  onDropOver: (event) {
-                    return event.session.items.first
-                                .canProvide(Formats.htmlText) ||
-                            event.session.items.first
-                                .canProvide(Formats.plainText)
-                        ? DropOperation.copy
-                        : DropOperation.none;
-                  },
-                  onDropEnter: (event) =>
+                home: DropTarget(
+                  onDragEntered: (details) =>
                       setState(() => hoveringWithLink = true),
-                  onDropLeave: (event) =>
+                  onDragExited: (details) =>
                       setState(() => hoveringWithLink = false),
-                  onPerformDrop: (event) => handleDroppedLink(event),
+                  onDragDone: (details) {
+                    setState(() => hoveringWithLink = false);
+                    handleDroppedLink(details);
+                  },
                   child: Stack(children: [
                     FutureBuilder<bool?>(
                         future: onboardingCompleted,
