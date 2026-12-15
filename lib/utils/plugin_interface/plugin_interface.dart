@@ -210,7 +210,9 @@ class PluginInterface {
           "\n\n${response["stackTrace"].toString()}");
       final Exception exception = convertMapToException(response["error"]);
       exception.networkTraces = networkTraces;
-      throw exception;
+      // Rethrow with the plugin-side trace instead of a new main-isolate one
+      Error.throwWithStackTrace(
+          exception, StackTrace.fromString(response["stackTrace"]));
     }
     return (result: response["result"], networkTraces: networkTraces);
   }
@@ -261,7 +263,8 @@ class PluginInterface {
     if (readyReply is Map) {
       logger.e("$codeName failed to init isolate with: ${readyReply["error"]}"
           "\n\n${readyReply["stackTrace"]}");
-      throw convertMapToException(readyReply["error"]);
+      Error.throwWithStackTrace(convertMapToException(readyReply["error"]),
+          StackTrace.fromString(readyReply["stackTrace"]));
     }
     _isolateReady.complete();
 
