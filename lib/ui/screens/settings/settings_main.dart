@@ -10,6 +10,14 @@ import 'settings_media.dart';
 import 'settings_plugins/settings_plugins.dart';
 import 'settings_privacy.dart';
 
+typedef SettingsEntry = ({
+  String route,
+  String title,
+  String subtitle,
+  IconData icon,
+  Widget page
+});
+
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
 
@@ -19,6 +27,68 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool showPluginsBadge = false;
+
+  bool get isDesktop => MediaQuery.of(context).size.width >= 1100;
+
+  late var selected = pages.first;
+  final pages = <SettingsEntry>[
+    (
+      route: "/settings_plugins_list",
+      title: "Plugins",
+      subtitle: "Enable/disable plugins, set plugin options",
+      icon: Icons.extension,
+      page: const PluginsScreen()
+    ),
+    (
+      route: "/settings_appearance",
+      title: "Appearance",
+      subtitle: "Default theme, enable homepage, play previews",
+      icon: Icons.palette,
+      page: const AppearanceScreen()
+    ),
+    (
+      route: "/settings_media",
+      title: "Media",
+      subtitle: "Resolution, seek duration, player behavior",
+      icon: Icons.headphones,
+      page: const MediaScreen()
+    ),
+    (
+      route: "/settings_comments",
+      title: "Comments",
+      subtitle: "Filters, show hidden/spam comments",
+      icon: Icons.comment,
+      page: const CommentsScreen()
+    ),
+    (
+      route: "/settings_history",
+      title: "History",
+      subtitle: "Watch & Search history",
+      icon: Icons.history,
+      page: const HistoryScreen()
+    ),
+    (
+      route: "/settings_privacy",
+      title: "Privacy",
+      subtitle: "Hide app preview, Keyboard incognito mode",
+      icon: Icons.lock,
+      page: const PrivacyScreen()
+    ),
+    (
+      route: "/settings_about",
+      title: "About",
+      subtitle: "About application",
+      icon: Icons.info,
+      page: AboutScreen()
+    ),
+    (
+      route: "/settings_developer",
+      title: "Developer options",
+      subtitle: "Dev/debug options",
+      icon: Icons.data_object,
+      page: const DeveloperScreen()
+    ),
+  ];
 
   @override
   void initState() {
@@ -39,137 +109,68 @@ class _SettingsScreenState extends State<SettingsScreen> {
               style: Theme.of(context).textTheme.headlineLarge),
         ),
         body: SafeArea(
-          child: Padding(
-              padding: const EdgeInsets.all(8),
-              child: ListView(
-                children: <Widget>[
-                  ListTile(
-                    title: const Text("Plugins"),
-                    subtitle: const Text(
-                        "Enable/disable plugins, set plugin options"),
-                    leading: Badge(
-                        isLabelVisible: showPluginsBadge,
-                        smallSize: 12,
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: const Icon(Icons.extension)),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              settings:
-                                  RouteSettings(name: "/settings_plugins_list"),
-                              builder: (context) => const PluginsScreen()));
-                    },
-                  ),
-                  ListTile(
-                    title: const Text("Appearance"),
-                    subtitle: const Text(
-                        "Default theme, enable homepage, play previews"),
-                    leading: const Icon(Icons.palette),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              settings:
-                                  RouteSettings(name: "/settings_appearance"),
-                              builder: (context) => const AppearanceScreen()));
-                    },
-                  ),
-                  ListTile(
-                    title: const Text("Media"),
-                    subtitle: const Text(
-                        "Resolution, seek duration, player behavior"),
-                    leading: const Icon(Icons.headphones),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              settings: RouteSettings(name: "/settings_media"),
-                              builder: (context) => const MediaScreen()));
-                    },
-                  ),
-                  ListTile(
-                    title: const Text("Comments"),
-                    subtitle: const Text("Filters, show hidden/spam comments"),
-                    leading: const Icon(Icons.comment),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              settings:
-                                  RouteSettings(name: "/settings_comments"),
-                              builder: (context) => const CommentsScreen()));
-                    },
-                  ),
-                  ListTile(
-                    title: const Text("History"),
-                    subtitle: const Text("Watch & Search history"),
-                    leading: const Icon(Icons.history),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              settings:
-                                  RouteSettings(name: "/settings_history"),
-                              builder: (context) => const HistoryScreen()));
-                    },
-                  ),
-                  ListTile(
-                    title: const Text("Privacy"),
-                    subtitle:
-                        const Text("Hide app preview, Keyboard incognito mode"),
-                    leading: const Icon(Icons.lock),
-                    onTap: () {
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              settings:
-                                  RouteSettings(name: "/settings_privacy"),
-                              builder: (context) => const PrivacyScreen()));
-                    },
-                  ),
-                  ListTile(
-                    title: const Text("About"),
-                    subtitle: const Text("About application"),
-                    leading: const Icon(Icons.info),
-                    onTap: () {
-                      // The AboutScreen has an option to turn on dev settings -> setState on return to immediately show/hide dev settings
-                      Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              settings: RouteSettings(name: "/settings_about"),
-                              builder: (context) => AboutScreen())).then(
-                          (value) => setState(() {}));
-                    },
-                  ),
-                  FutureBuilder<bool?>(
-                      future:
-                          sharedStorage.getBool("general_enable_dev_options"),
-                      builder: (context, snapshot) {
-                        // Don't show anything until the future is done
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return const SizedBox();
-                        }
-                        return snapshot.data!
-                            ? ListTile(
-                                title: const Text("Developer options"),
-                                subtitle: const Text("Dev/debug options"),
-                                leading: const Icon(Icons.data_object),
-                                onTap: () {
-                                  Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          settings: RouteSettings(
-                                              name: "/settings_developer"),
-                                          builder: (context) =>
-                                              const DeveloperScreen()));
-                                },
-                              )
-                            : const SizedBox();
-                      })
-                ],
-              )),
+          child: isDesktop
+              ? Row(children: [
+                  Expanded(flex: 3, child: buildList()),
+                  Expanded(
+                      flex: 7,
+                      child: Theme(
+                          data: Theme.of(context).copyWith(
+                              scaffoldBackgroundColor: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerLow,
+                              appBarTheme: AppBarTheme(
+                                  backgroundColor: Theme.of(context)
+                                      .colorScheme
+                                      .surfaceContainerLow)),
+                          // New key per selection -> fresh navigator, no back stack between categories
+                          child: Navigator(
+                              key: ValueKey(selected.route),
+                              onGenerateRoute: (_) => MaterialPageRoute(
+                                  settings: RouteSettings(name: selected.route),
+                                  builder: (context) => selected.page))))
+                ])
+              : buildList(),
         ));
+  }
+
+  Widget buildList() {
+    return Padding(
+        padding: const EdgeInsets.all(8),
+        child: FutureBuilder<bool?>(
+            future: sharedStorage.getBool("general_enable_dev_options"),
+            builder: (context, snapshot) => ListView(
+                children: pages
+                    .where((entry) =>
+                        entry.route != "/settings_developer" ||
+                        snapshot.data == true)
+                    .map(buildTile)
+                    .toList())));
+  }
+
+  Widget buildTile(SettingsEntry entry) {
+    return ListTile(
+      title: Text(entry.title),
+      subtitle: Text(entry.subtitle),
+      leading: Badge(
+          isLabelVisible:
+              entry.route == "/settings_plugins_list" && showPluginsBadge,
+          smallSize: 12,
+          alignment: AlignmentDirectional.centerEnd,
+          child: Icon(entry.icon)),
+      selected: isDesktop && selected == entry,
+      selectedTileColor:
+          Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
+      onTap: () => isDesktop
+          ? setState(() => selected = entry)
+          // The AboutScreen has an option to turn on dev settings -> setState on return to immediately show/hide dev settings
+          : Navigator.push(
+              context,
+              MaterialPageRoute(
+                  settings: RouteSettings(name: entry.route),
+                  builder: (context) => entry.page)).then((value) {
+              if (context.mounted) setState(() {});
+            }),
+    );
   }
 }
