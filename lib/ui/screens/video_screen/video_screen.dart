@@ -165,7 +165,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
     videoPlayerWidgetKey.currentState?.pausePlayer();
     setState(() => isFullScreen = false);
     if (Platform.isLinux || Platform.isMacOS || Platform.isWindows) {
-      await windowManager.setFullScreen(false);
+      WindowManager.instance.getCurrent()!.isFullScreen = false;
     }
     // TODO: Get rid of visual bug due to system not resizing quick enough
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -410,13 +410,13 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
     setState(() => isFullScreen = !isFullScreen);
     if (isFullScreen) {
       if (Platform.isLinux || Platform.isMacOS || Platform.isWindows) {
-        await windowManager.setFullScreen(true);
+        WindowManager.instance.getCurrent()!.isFullScreen = true;
       }
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
       await AutoOrientation.landscapeAutoMode(forceSensor: true);
     } else {
       if (Platform.isLinux || Platform.isMacOS || Platform.isWindows) {
-        await windowManager.setFullScreen(false);
+        WindowManager.instance.getCurrent()!.isFullScreen = false;
       }
       // TODO: Get rid of visual bug due to system not resizing quick enough
       await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
