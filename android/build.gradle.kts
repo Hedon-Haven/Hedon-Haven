@@ -37,6 +37,7 @@ tasks.register<Delete>("clean") {
 // Suppress JVM/kotlin task target compatibility build error
 gradle.projectsEvaluated {
     mapOf(
+        ":flutter_js" to org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11,
         ":receive_sharing_intent" to org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11,
         ":auto_orientation_v2" to org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17,
     ).forEach { (path, target) ->

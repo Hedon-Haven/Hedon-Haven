@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:flutter/services.dart';
-import 'package:flutter_js_runtime/flutter_js_runtime.dart';
+import 'package:flutter_js/flutter_js.dart';
 import 'package:path/path.dart' as p;
 
 import '/utils/exceptions.dart';
