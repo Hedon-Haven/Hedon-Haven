@@ -87,26 +87,42 @@ jobs:
           REAL_IP=$(curl ifconfig.me)
           echo "Real IP: $REAL_IP"
 
-          SERVER_IDS=(187 197 233)
-          for ID in "${SERVER_IDS[@]}"; do
-            echo "Trying VPN server $ID"
-            sudo openvpn --daemon --log /dev/stdout --route-nopull --pull-filter ignore dhcp-option --data-ciphers AES-256-GCM:AES-128-GCM:AES-256-CBC:AES-128-CBC:CHACHA20-POLY1305 --config ".github/vpn_configs/vpngate_openvpn_$ID.ovpn"
-            echo "Waiting for VPN to connect for 60 seconds"
-            sleep 60
+          # Pick 5 random Japanese TCP servers from the 30 best-scoring ones in the live list
+          curl -fsS --retry 5 --max-time 60 -o "$RUNNER_TEMP/vpngate.csv" https://www.vpngate.net/api/iphone/
+          python3 - "$RUNNER_TEMP" <<'EOF'
+          import base64, csv, random, sys
+          d = sys.argv[1]
+          rows = csv.DictReader(l for l in open(d + "/vpngate.csv") if not l.startswith("*"))
+          cfgs = [(int(r["Score"]), base64.b64decode(r["OpenVPN_ConfigData_Base64"]).decode()) for r in rows if r["CountryShort"] == "JP"]
+          cfgs = [c for s, c in sorted(cfgs, reverse=True) if "proto tcp" in c][:30]
+          for i, c in enumerate(random.sample(cfgs, min(5, len(cfgs)))):
+              open(f"{d}/vpn_{i}.ovpn", "w").write(c)
+          EOF
+
+          for CFG in "$RUNNER_TEMP"/vpn_*.ovpn; do
+            echo "Trying VPN server $(grep -m1 '^remote ' "$CFG")"
+            sudo openvpn --daemon --log /dev/stdout --route-nopull --pull-filter ignore dhcp-option --data-ciphers AES-256-GCM:AES-128-GCM:AES-256-CBC:AES-128-CBC:CHACHA20-POLY1305 --config "$CFG"
+            echo "Waiting for VPN to connect for up to 60 seconds"
+            # tun0 only appears after a successful auth; stop early if openvpn exited
+            for _ in $(seq 60); do
+              ip link show tun0 >/dev/null 2>&1 || ! pgrep -x openvpn >/dev/null && break
+              sleep 1
+            done
+            sleep 3
             sudo ip route replace default dev tun0 table 100 || true
 
-            CURRENT_IP=$(sg vpn -c "curl --max-time 10 ifconfig.me" || true)
+            CURRENT_IP=$(sg vpn -c "curl --max-time 10 ifconfig.me" | grep -E '^[0-9.]+$' || true)
             if [ -n "$CURRENT_IP" ] && [ "$REAL_IP" != "$CURRENT_IP" ]; then
-              echo "Connected to server $ID"
+              echo "Connected to $CFG"
               break
             fi
 
-            echo "Failed to connect to server $ID, killing daemon and trying next server..."
+            echo "Failed to connect to $CFG, killing daemon and trying next server..."
             sudo pkill openvpn || true
             sleep 5
           done
 
-          NEW_IP=$(sg vpn -c "curl --max-time 10 ifconfig.me" || true)
+          NEW_IP=$(sg vpn -c "curl --max-time 10 ifconfig.me" | grep -E '^[0-9.]+$' || true)
           echo "New IP: $NEW_IP"
           if [ -z "$NEW_IP" ] || [ "$REAL_IP" == "$NEW_IP" ]; then
             echo "Couldn't connect to any VPN server!"
