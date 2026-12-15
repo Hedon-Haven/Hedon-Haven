@@ -617,7 +617,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
 
     // ratings
     int? ratingsPositive = tryParse(() =>
-        int.parse(jsonLD["interactionStatistic"]
+        int.parse((jsonLD["interactionStatistic"] as List)
             .firstWhere((e) => e["interactionType"].endsWith("/LikeAction"))[
         "userInteractionCount"]
             .toString()
@@ -626,7 +626,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
 
     // For some reason on mobile the full exact view amount is always shown
     int? viewsTotal = tryParse(() =>
-        int.parse(jsonLD["interactionStatistic"]
+        int.parse((jsonLD["interactionStatistic"] as List)
             .firstWhere((e) => e["interactionType"].endsWith("/WatchAction"))[
         "userInteractionCount"]
             .toString()
