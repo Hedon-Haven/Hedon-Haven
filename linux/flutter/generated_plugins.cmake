@@ -4,7 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   dynamic_color
-  flutter_js
+  flutter_js_runtime
   fvp
   irondash_engine_context
   screen_retriever_linux
