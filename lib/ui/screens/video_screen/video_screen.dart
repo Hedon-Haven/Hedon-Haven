@@ -684,6 +684,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                 slivers: buildVideoSuggestions(context, this),
               ),
             ),
+            SizedBox(width: 10)
           ],
         ),
       ),
