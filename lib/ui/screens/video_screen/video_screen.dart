@@ -623,6 +623,18 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   }
 
   Widget _buildDesktopLayout() {
+    final player = Skeleton.shade(
+      child: isLoadingMetadata
+          ? Container(color: Colors.black)
+          : VideoPlayerWidget(
+              key: videoPlayerWidgetKey,
+              videoMetadata: videoMetadata,
+              progressThumbnails: progressThumbnails,
+              toggleFullScreen: toggleFullScreen,
+              isFullScreen: isFullScreen,
+            ),
+    );
+    if (isFullScreen) return SizedBox.expand(child: player);
     return SizedBox.expand(
       child: SingleChildScrollView(
         controller: screenScrollController,
@@ -633,20 +645,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
               flex: 2,
               child: Column(
                 children: [
-                  AspectRatio(
-                    aspectRatio: 16 / 9,
-                    child: Skeleton.shade(
-                      child: isLoadingMetadata
-                          ? Container(color: Colors.black)
-                          : VideoPlayerWidget(
-                              key: videoPlayerWidgetKey,
-                              videoMetadata: videoMetadata,
-                              progressThumbnails: progressThumbnails,
-                              toggleFullScreen: toggleFullScreen,
-                              isFullScreen: isFullScreen,
-                            ),
-                    ),
-                  ),
+                  AspectRatio(aspectRatio: 16 / 9, child: player),
                   Padding(
                     padding: const EdgeInsets.all(10),
                     child: Column(
