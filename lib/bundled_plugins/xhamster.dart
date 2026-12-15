@@ -657,8 +657,9 @@ class _XHamsterIsolate extends BundledPluginIsolate {
 
     // use the entity id from the comment section specifically
     // Its usually an integer -> convert it to a string, just in case
-    String entityID = jscriptMap["commentsComponent"]["commentsList"]["target"]
-    ["id"]
+    // xhamster serves two page variants with different comment components
+    String entityID = (jscriptMap["commentsThreadsComponent"] ??
+        jscriptMap["commentsComponent"]["commentsList"])["target"]["id"]
         .toString();
     logDebug("Video comment entity ID: $entityID");
 
