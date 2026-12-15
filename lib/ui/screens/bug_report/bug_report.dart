@@ -217,8 +217,8 @@ class _BugReportScreenState extends State<BugReportScreen>
                 ]))));
   }
 
-  Future<bool> showSubmitOptionsDialog() async {
-    return await showDialog(
+  Future<bool> showSubmitOptionsDialog() {
+    return showDialog<bool>(
         context: context,
         builder: (BuildContext context) => ThemedDialog(
             title: "Submit to Hedon Haven developers",
@@ -273,7 +273,7 @@ class _BugReportScreenState extends State<BugReportScreen>
                   if (context.mounted) Navigator.pop(context, submittedReport);
                 },
               )
-            ])));
+            ]))).then((submitted) => submitted ?? false);
   }
 
   Future<bool> showThirdPartySubmitOptionsDialog(
@@ -284,18 +284,17 @@ class _BugReportScreenState extends State<BugReportScreen>
     PluginInterface? plugin =
         await PluginManager.getPluginByCodeName(pluginCodeName);
     if (plugin == null && mounted) {
-      await showDialog(
+      return showDialog(
           context: context,
           builder: (BuildContext context) => ThemedDialog(
               title: "Plugin not found",
               primaryText: "Ok",
-              onPrimary: () => Navigator.pop(context, false),
+              onPrimary: () => Navigator.pop(context),
               content: Text("Could not find third party plugin with"
                   " codeName: $pluginCodeName. It might not be installed "
-                  "anymore. Cannot submit bug report!")));
-      return false;
+                  "anymore. Cannot submit bug report!"))).then((_) => false);
     }
-    return await showDialog(
+    return showDialog<bool>(
         context: context,
         builder: (BuildContext context) => ThemedDialog(
             title: "Submit to third party developers",
@@ -370,7 +369,7 @@ class _BugReportScreenState extends State<BugReportScreen>
                   if (context.mounted) Navigator.pop(context, submittedReport);
                 },
               )
-            ])));
+            ]))).then((submitted) => submitted ?? false);
   }
 
   void submitReports() async {
