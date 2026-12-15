@@ -3,8 +3,8 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:flutter/services.dart';
-import 'package:quickjs_engine/quickjs_engine.dart';
 import 'package:path/path.dart' as p;
+import 'package:quickjs_engine/quickjs_engine.dart';
 
 import '/utils/exceptions.dart';
 import '/utils/universal_formats.dart';
@@ -173,8 +173,14 @@ void _callFunction(Map<String, dynamic> message) async {
 
     replyPort.send({"result": _normalizeJsResult(rawResult)});
   } catch (e, st) {
-    replyPort
-        .send({"error": convertErrorToMap(e), "stackTrace": st.toString()});
+    final error = convertErrorToMap(e);
+    var stackTrace = st.toString();
+    // JSError.toString appends the JS trace to the message
+    if (e is JSError) {
+      error["message"] = error["message"].replaceFirst("\n${e.stack}", "");
+      stackTrace = e.stack;
+    }
+    replyPort.send({"error": error, "stackTrace": stackTrace});
   }
 }
 
