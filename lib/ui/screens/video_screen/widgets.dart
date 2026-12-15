@@ -986,7 +986,7 @@ List<Widget> buildVideoSuggestions(BuildContext context,
             .colorScheme
             .surface,
         child: Padding(
-            padding: EdgeInsets.only(bottom: 10),
+            padding: EdgeInsets.symmetric(vertical: 10),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Text(
                   "Related videos from ${vps.videoMetadata.plugin?.prettyName ??
