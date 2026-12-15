@@ -190,10 +190,10 @@ class ProxyScreen extends StatefulWidget {
 }
 
 class _ProxyScreenState extends State<ProxyScreen> {
-  void setCustomProxy(String proxy) async {
+  void setCustomProxy(String proxy) {
     TextEditingController textController = TextEditingController(text: proxy);
 
-    String? newValue = await showDialog<String>(
+    showDialog<String>(
       context: context,
       builder: (BuildContext context) {
         return ThemedDialog(
@@ -207,12 +207,13 @@ class _ProxyScreenState extends State<ProxyScreen> {
                 decoration:
                     InputDecoration(hintText: "e.g. 256.256.256.256:8080")));
       },
-    );
-
-    if (newValue != null) {
-      await sharedStorage.setString("privacy_proxy_address", newValue);
-      setState(() {});
-    }
+    ).then((newValue) {
+      if (newValue != null) {
+        sharedStorage
+            .setString("privacy_proxy_address", newValue)
+            .then((_) => setState(() {}));
+      }
+    });
   }
 
   @override

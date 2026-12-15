@@ -113,8 +113,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
             icon: Icon(
                 color: Theme.of(context).colorScheme.primary,
                 Icons.delete_sweep),
-            onPressed: () async {
-              await showDialog(
+            onPressed: () {
+              showDialog(
                   context: context,
                   builder: (BuildContext context) {
                     return ThemedDialog(
@@ -128,14 +128,15 @@ class _HistoryScreenState extends State<HistoryScreen> {
                       secondaryText: "Cancel",
                       onSecondary: Navigator.of(context).pop,
                     );
-                  });
-              if (clearedHistory) {
-                logger.i("Forcing rebuild of VideoList");
-                // Force rebuild of VideoList by changing the key and forcing flutter to create a new VideoList
-                videoListKey = UniqueKey();
-                clearedHistory = false;
-              }
-              setState(() {});
+                  }).then((_) {
+                if (clearedHistory) {
+                  logger.i("Forcing rebuild of VideoList");
+                  // Force rebuild of VideoList by changing the key and forcing flutter to create a new VideoList
+                  videoListKey = UniqueKey();
+                  clearedHistory = false;
+                }
+                setState(() {});
+              });
             },
           )
         ],
@@ -178,8 +179,8 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
             icon: Icon(
                 color: Theme.of(context).colorScheme.primary,
                 Icons.delete_sweep),
-            onPressed: () async {
-              await showDialog(
+            onPressed: () {
+              showDialog(
                   context: context,
                   builder: (BuildContext context) {
                     return ThemedDialog(
@@ -193,14 +194,15 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       secondaryText: "Cancel",
                       onSecondary: Navigator.of(context).pop,
                     );
-                  });
-              if (clearedFavorites) {
-                logger.i("Forcing rebuild of VideoList");
-                // Force rebuild of VideoList by changing the key and forcing flutter to create a new VideoList
-                videoListKey = UniqueKey();
-                clearedFavorites = false;
-              }
-              setState(() {});
+                  }).then((_) {
+                if (clearedFavorites) {
+                  logger.i("Forcing rebuild of VideoList");
+                  // Force rebuild of VideoList by changing the key and forcing flutter to create a new VideoList
+                  videoListKey = UniqueKey();
+                  clearedFavorites = false;
+                }
+                setState(() {});
+              });
             },
           )
         ],
