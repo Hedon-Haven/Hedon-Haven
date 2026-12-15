@@ -9,8 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  http: ^1.6.0
-  html: ^0.15.7
+  http: ^1.7.0
+  html: ^0.15.8
   shared_preferences: ^2.5.6
   fvp: ^0.40.0
   video_player: ^2.14.1
@@ -24,7 +24,7 @@ dependencies:
   package_info_plus: ^10.2.2
   connectivity_plus: ^7.1.1
   skeletonizer: ^3.0.0
-  sqflite_common_ffi: ^2.4.7
+  sqflite_common_ffi: ^2.4.8
   sqlite3_flutter_libs: ^0.6.0+eol
   path_provider: ^2.1.6
   toastification: ^3.2.2
@@ -34,7 +34,7 @@ dependencies:
   yaml: ^3.1.4
   logger: ^2.8.0
   archive: ^4.7.1
-  file_picker: ^13.4.1
+  file_picker: ^13.6.3
   image: ^4.13.1
   crypto: ^3.0.8
   share_plus: ^13.3.1
@@ -42,12 +42,12 @@ dependencies:
   linkify: ^5.0.0
   secure_app_switcher: ^1.0.0
   page_transition: ^2.2.2
-  flutter_staggered_grid_view: ^0.7.0
+  flutter_staggered_grid_view: ^0.8.0
   intl: ^0.20.3
   flutter_js_runtime: ^1.1.0
   animations: ^3.0.0
   path: ^1.9.1
-  synchronized: ^3.6.1+1
+  synchronized: ^3.6.1+3
   super_drag_and_drop: ^0.10.0-dev.2
   receive_sharing_intent: ^1.9.0
   # Fork with a fixed dart:io shim (IoCompatibleClient)
@@ -55,7 +55,7 @@ dependencies:
     git:
       url: https://codeberg.org/Hedon-dev/rhttp
       path: rhttp
-  material_ui: ^1.11.1
+  material_ui: ^1.14.0
 
 dependency_overrides:
   # pin to avoid: Value of type 'NWPath' has no member 'isUltraConstrained'
@@ -68,8 +68,8 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
-  mockito: ^5.8.1
-  build_runner: ^2.16.2
+  mockito: ^5.9.0
+  build_runner: ^2.17.1
   flutter_launcher_icons: ^0.14.4
 
 
