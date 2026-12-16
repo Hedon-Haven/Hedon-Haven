@@ -112,6 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // TODO: Keep the open page (scroll position, input, nested routes) when switching between layouts
     if (!isDesktop) return buildListScaffold();
 
     // The list has its own app bar, so it lines up with the subpage app bars in the pane
