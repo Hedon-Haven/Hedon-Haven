@@ -17,6 +17,7 @@ import '/ui/screens/bug_report/bug_reports_list.dart';
 import '/ui/screens/settings/settings_comments.dart';
 import '/ui/screens/video_screen/player_widget.dart';
 import '/ui/screens/video_screen/widgets.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/ui/widgets/external_link_warning.dart';
@@ -43,7 +44,6 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   ScrollController commentsScrollController = ScrollController();
   ScrollController screenScrollController = ScrollController();
   bool showControls = false;
-  bool isMobile = true;
   LoadingHandler loadingHandler =
       LoadingHandler(navPath: navigatorPathObserver.currentPath);
   final videoPlayerWidgetKey = GlobalKey<VideoPlayerWidgetState>();
@@ -182,7 +182,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   void openCommentSection() async {
     logger.d("Opening comment section");
-    if (isMobile) {
+    if (context.screenSize != ScreenSize.expanded) {
       setState(() => showCommentSection = true);
     }
     if (!loadedCommentsOnce && !isLoadingMetadata) {
@@ -464,13 +464,14 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   void handlePop() async {
     await beforeNavigate();
-    if (showReplySection && isMobile) {
+    if (!mounted) return;
+    if (showReplySection && context.screenSize != ScreenSize.expanded) {
       setState(() {
         showReplySection = false;
       });
       return;
     }
-    if (showCommentSection && isMobile) {
+    if (showCommentSection && context.screenSize != ScreenSize.expanded) {
       setState(() {
         showCommentSection = false;
       });
@@ -504,8 +505,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     // TODO: Add "warning button" when scraping partially fails for entire UVM
-    isMobile = MediaQuery.of(context).size.width < 1100;
-    if (!isMobile) openCommentSection();
+    if (context.screenSize == ScreenSize.expanded) openCommentSection();
     return Scaffold(
         backgroundColor: isFullScreen
             ? Colors.black
@@ -525,9 +525,13 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                       ? buildFailedToLoadWidget(context, this)
                       : Skeletonizer(
                           enabled: isLoadingMetadata,
-                          child: isMobile
-                              ? _buildMobileLayout()
-                              : _buildDesktopLayout(),
+                          child: switch (context.screenSize) {
+                            // There is no medium layout yet
+                            ScreenSize.compact ||
+                            ScreenSize.medium =>
+                              _buildMobileLayout(),
+                            ScreenSize.expanded => _buildDesktopLayout(),
+                          },
                         ),
                   // Overlay a back button
                   // Using an appbar is not an option, since it would push the

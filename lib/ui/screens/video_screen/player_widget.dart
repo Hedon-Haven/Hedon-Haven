@@ -8,6 +8,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '/services/bug_report_manager.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/widgets/safe_image.dart';
 import '/utils/exceptions.dart';
 import '/utils/global_vars.dart';
@@ -372,7 +373,6 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   @override
   Widget build(BuildContext context) {
     final double maxDrag = MediaQuery.of(context).size.width * 9 / 16 * 0.4;
-    final bool isMobile = MediaQuery.of(context).size.width < 1100;
     return PopScope(
         onPopInvoked: (goingToPop) {
           // immediately stop video if popping
@@ -388,7 +388,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             onDoubleTapDown: (details) =>
                 _doubleTapPosition = details.localPosition,
             onDoubleTap: () => handleDoubleTap(_videoWidth),
-            onVerticalDragUpdate: !isMobile
+            onVerticalDragUpdate: context.screenSize == ScreenSize.expanded
                 ? null
                 : (details) {
                     setState(() {
@@ -398,7 +398,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                       );
                     });
                   },
-            onVerticalDragEnd: !isMobile
+            onVerticalDragEnd: context.screenSize == ScreenSize.expanded
                 ? null
                 : (details) {
                     final triggered = dragOffsetY.abs() >= maxDrag;

@@ -6,6 +6,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '/services/database_manager.dart';
 import '/ui/screens/video_list.dart';
 import '/ui/screens/video_screen/video_screen.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/safe_image.dart';
 import '/ui/widgets/sliver_header.dart';
@@ -265,7 +266,7 @@ Widget buildAuthorWidget(BuildContext context, VideoPlayerScreenState vps) {
                   onPressed: () => openContainer(),
                   child: Row(
                       mainAxisSize:
-                      vps.isMobile ? MainAxisSize.max : MainAxisSize.min,
+                      context.screenSize != ScreenSize.expanded ? MainAxisSize.max : MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Skeleton.replace(
@@ -301,7 +302,7 @@ Widget buildAuthorWidget(BuildContext context, VideoPlayerScreenState vps) {
                         ),
                         SizedBox(width: 10),
                         Flexible(
-                          fit: vps.isMobile ? FlexFit.tight : FlexFit.loose,
+                          fit: context.screenSize != ScreenSize.expanded ? FlexFit.tight : FlexFit.loose,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -515,7 +516,7 @@ Widget buildCommentSection(BuildContext context, VideoPlayerScreenState vps) {
   return Stack(children: [
     // Don't render comment section if not currently displayed
     // otherwise it renders in weird places
-    if (vps.showCommentSection || !vps.isMobile)
+    if (vps.showCommentSection || context.screenSize == ScreenSize.expanded)
       Positioned.fill(child: buildTopLevelCommentSection(context, vps)),
     if (vps.showReplySection)
       Positioned.fill(
@@ -536,7 +537,7 @@ Widget buildTopLevelCommentSection(BuildContext context,
     VideoPlayerScreenState vps) {
   return Container(
       decoration: BoxDecoration(
-        color: vps.isMobile
+        color: context.screenSize != ScreenSize.expanded
             ? Theme
             .of(context)
             .colorScheme
@@ -547,12 +548,12 @@ Widget buildTopLevelCommentSection(BuildContext context,
             .surface,
         // Set the background color of the container
         borderRadius: BorderRadius.circular(
-            vps.isMobile ? 25 : 0), // Set the border radius
+            context.screenSize != ScreenSize.expanded ? 25 : 0), // Set the border radius
       ),
       // build as many widgets as there are in the list
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
-            padding: vps.isMobile
+            padding: context.screenSize != ScreenSize.expanded
                 ? const EdgeInsets.only(left: 20, right: 10, top: 10, bottom: 5)
                 : EdgeInsets.zero,
             child: Row(children: [
@@ -590,7 +591,7 @@ Widget buildTopLevelCommentSection(BuildContext context,
                           .of(context)
                           .colorScheme
                           .onSurfaceVariant)),
-              if (vps.isMobile)
+              if (context.screenSize != ScreenSize.expanded)
                 IconButton(
                     onPressed: () => vps.closeCommentSection(),
                     icon: Icon(Icons.close,
@@ -666,7 +667,7 @@ Widget buildTopLevelCommentSection(BuildContext context,
                                     .onSurfaceVariant)))
                         : Padding(
                         padding: EdgeInsets.only(
-                            top: 10, left: vps.isMobile ? 15 : 5),
+                            top: 10, left: context.screenSize != ScreenSize.expanded ? 15 : 5),
                         child: buildComment(
                             context, vps, vps.comments![index]));
                   },
@@ -681,7 +682,7 @@ Widget buildReplyCommentSection(BuildContext context,
       ? Center(child: const Text("topLevelComment is null? Report this!"))
       : Container(
       decoration: BoxDecoration(
-        color: vps.isMobile
+        color: context.screenSize != ScreenSize.expanded
             ? Theme
             .of(context)
             .colorScheme
@@ -690,12 +691,12 @@ Widget buildReplyCommentSection(BuildContext context,
             .of(context)
             .colorScheme
             .surface,
-        borderRadius: BorderRadius.circular(vps.isMobile ? 25 : 0),
+        borderRadius: BorderRadius.circular(context.screenSize != ScreenSize.expanded ? 25 : 0),
       ),
       // build as many widgets as there are in the list
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
-            padding: vps.isMobile
+            padding: context.screenSize != ScreenSize.expanded
                 ? const EdgeInsets.only(
                 left: 5, right: 10, top: 10, bottom: 5)
                 : EdgeInsets.zero,
@@ -723,7 +724,7 @@ Widget buildReplyCommentSection(BuildContext context,
                           .colorScheme
                           .onSurfaceVariant,
                       fontWeight: FontWeight.w500)),
-              if (vps.isMobile) ...[
+              if (context.screenSize != ScreenSize.expanded) ...[
                 const Spacer(),
                 IconButton(
                     onPressed: () => vps.closeCommentSection(),
@@ -764,7 +765,7 @@ Widget buildReplyCommentSection(BuildContext context,
                 return Container(
                     decoration: BoxDecoration(
                         color: index == 0
-                            ? vps.isMobile
+                            ? context.screenSize != ScreenSize.expanded
                             ? Theme
                             .of(context)
                             .colorScheme
@@ -775,11 +776,11 @@ Widget buildReplyCommentSection(BuildContext context,
                             .surfaceVariant
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(
-                            vps.isMobile ? 0 : 25)),
+                            context.screenSize != ScreenSize.expanded ? 0 : 25)),
                     child: Padding(
                       // only insert some space at the top for the first ListTile
                         padding: EdgeInsets.only(
-                            top: 10, left: vps.isMobile ? 15 : 5),
+                            top: 10, left: context.screenSize != ScreenSize.expanded ? 15 : 5),
                         child: index == 0
                             ? buildComment(
                             context, vps, topLevelComment,
@@ -1000,7 +1001,7 @@ List<Widget> buildVideoSuggestions(BuildContext context,
               Text(
                   "Related videos from ${vps.videoMetadata.plugin?.prettyName ??
                       ""}:",
-                  style: vps.isMobile
+                  style: context.screenSize != ScreenSize.expanded
                       ? Theme
                       .of(context)
                       .textTheme
