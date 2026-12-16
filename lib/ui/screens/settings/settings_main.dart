@@ -105,6 +105,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!isDesktop) return buildListScaffold();
+
+    // The list has its own app bar, so it lines up with the subpage app bars in the pane
+    return Row(children: [
+      Expanded(flex: 3, child: buildListScaffold()),
+      Expanded(
+          flex: 7,
+          child: Theme(
+              data: Theme.of(context).copyWith(
+                  scaffoldBackgroundColor:
+                      Theme.of(context).colorScheme.surfaceContainerLow,
+                  appBarTheme: AppBarTheme(
+                      backgroundColor:
+                          Theme.of(context).colorScheme.surfaceContainerLow)),
+              // New key per selection -> fresh navigator, no back stack between categories
+              child: Navigator(
+                  key: ValueKey(selected.route),
+                  onGenerateRoute: (_) => MaterialPageRoute(
+                      settings: RouteSettings(name: selected.route),
+                      builder: (context) => selected.page))))
+    ]);
+  }
+
+  Widget buildListScaffold() {
     return Scaffold(
         appBar: AppBar(
           iconTheme:
@@ -112,30 +136,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           title: Text("Settings",
               style: Theme.of(context).textTheme.headlineLarge),
         ),
-        body: SafeArea(
-          child: isDesktop
-              ? Row(children: [
-                  Expanded(flex: 3, child: buildList()),
-                  Expanded(
-                      flex: 7,
-                      child: Theme(
-                          data: Theme.of(context).copyWith(
-                              scaffoldBackgroundColor: Theme.of(context)
-                                  .colorScheme
-                                  .surfaceContainerLow,
-                              appBarTheme: AppBarTheme(
-                                  backgroundColor: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceContainerLow)),
-                          // New key per selection -> fresh navigator, no back stack between categories
-                          child: Navigator(
-                              key: ValueKey(selected.route),
-                              onGenerateRoute: (_) => MaterialPageRoute(
-                                  settings: RouteSettings(name: selected.route),
-                                  builder: (context) => selected.page))))
-                ])
-              : buildList(),
-        ));
+        body: SafeArea(child: buildList()));
   }
 
   Widget buildList() {
