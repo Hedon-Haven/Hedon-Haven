@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '/ui/utils/navigator_path_observer.dart';
 import '/utils/global_vars.dart';
 import 'settings_about.dart';
 import 'settings_appearance.dart';
@@ -29,6 +30,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool showPluginsBadge = false;
 
   bool get isDesktop => MediaQuery.of(context).size.width >= 1100;
+
+  // An observer can only be attached to one navigator -> new one for every pane navigator
+  var paneObserver =
+      NavigatorPathObserver(parent: navigatorPathObserver, anchor: "settings");
 
   late var selected = pages.first;
   final pages = <SettingsEntry>[
@@ -122,6 +127,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // New key per selection -> fresh navigator, no back stack between categories
               child: Navigator(
                   key: ValueKey(selected.route),
+                  observers: [paneObserver],
                   onGenerateRoute: (_) => MaterialPageRoute(
                       settings: RouteSettings(name: selected.route),
                       builder: (context) => selected.page))))
@@ -167,7 +173,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
       selectedTileColor:
           Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
       onTap: () => isDesktop
-          ? setState(() => selected = entry)
+          ? setState(() {
+              if (entry == selected) return;
+              selected = entry;
+              paneObserver = NavigatorPathObserver(
+                  parent: navigatorPathObserver, anchor: "settings");
+            })
           : Navigator.push(
               context,
               MaterialPageRoute(
