@@ -76,7 +76,8 @@ class _AboutScreenState extends State<AboutScreen> {
                             }
 
                             devSettingsEnabled = !devSettingsEnabled;
-                            sharedStorage.setBool("general_enable_dev_options",
+                            await sharedStorage.setBool(
+                                "general_enable_dev_options",
                                 devSettingsEnabled);
                             // reload plugins to show TesterPlugin in release versions too
                             await PluginManager.init();
