@@ -8,6 +8,11 @@ import '/services/version_upgrade_manager.dart';
 import '/utils/global_vars.dart';
 
 Future<void> setDefaultSettings([bool forceReset = false]) async {
+  // Always enabled in debug mode, even if the settings were created by another build
+  if (kDebugMode) {
+    await sharedStorage.setBool("general_enable_dev_options", true);
+  }
+
   String? settingsVersion =
       await sharedStorage.getString("general_settings_version");
   if (settingsVersion != null && !forceReset) {
