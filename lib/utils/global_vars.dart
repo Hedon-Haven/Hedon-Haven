@@ -41,6 +41,7 @@ Map<String, String> defaultHttpHeaders = {
 
 late StreamController<void> reloadVideoListEvent;
 late StreamController<int> pluginUpdatesAvailableEvent;
+late StreamController<void> devOptionsChangedEvent;
 
 /// Fired by the global desktop key handler in handle_desktop_events.dart
 late StreamController<DesktopShortcut> desktopShortcutEvent;
@@ -101,6 +102,7 @@ Future<void> initEvents() async {
   desktopShortcutEvent = StreamController<DesktopShortcut>.broadcast();
   reloadVideoListEvent = StreamController<void>.broadcast();
   pluginUpdatesAvailableEvent = StreamController<int>.broadcast();
+  devOptionsChangedEvent = StreamController<void>.broadcast();
 }
 
 Future<void> initNavigatorPathObserver() async {

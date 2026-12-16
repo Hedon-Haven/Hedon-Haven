@@ -97,6 +97,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     // Enable badge when plugin update check finishes and updates are available
     pluginUpdatesAvailableEvent.stream.listen((value) =>
         context.mounted ? setState(() => showPluginsBadge = value != 0) : null);
+
+    // Show/hide dev options entry when toggled in About
+    devOptionsChangedEvent.stream
+        .listen((_) => context.mounted ? setState(() {}) : null);
   }
 
   @override
@@ -163,14 +167,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
           Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
       onTap: () => isDesktop
           ? setState(() => selected = entry)
-          // The AboutScreen has an option to turn on dev settings -> setState on return to immediately show/hide dev settings
           : Navigator.push(
               context,
               MaterialPageRoute(
                   settings: RouteSettings(name: entry.route),
-                  builder: (context) => entry.page)).then((value) {
-              if (context.mounted) setState(() {});
-            }),
+                  builder: (context) => entry.page)),
     );
   }
 }

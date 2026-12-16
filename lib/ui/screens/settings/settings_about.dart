@@ -81,6 +81,7 @@ class _AboutScreenState extends State<AboutScreen> {
                                 devSettingsEnabled);
                             // reload plugins to show TesterPlugin in release versions too
                             await PluginManager.init();
+                            devOptionsChangedEvent.add(null);
                             showToast(
                                 "Dev settings ${devSettingsEnabled ? "enabled" : "disabled"}",
                                 context);
