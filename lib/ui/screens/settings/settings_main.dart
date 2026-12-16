@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '/ui/utils/navigator_path_observer.dart';
@@ -29,7 +31,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   bool showPluginsBadge = false;
 
-  bool get isDesktop => MediaQuery.of(context).size.width >= 1100;
+  bool get isDesktop => MediaQuery.of(context).size.width >= 600;
 
   // An observer can only be attached to one navigator -> new one for every pane navigator
   var paneObserver =
@@ -114,9 +116,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     // The list has its own app bar, so it lines up with the subpage app bars in the pane
     return Row(children: [
-      Expanded(flex: 3, child: buildListScaffold()),
+      // Equal split below 840 px, after that the list keeps its width and only the pane grows
+      SizedBox(
+          width: min(MediaQuery.of(context).size.width / 2, 420),
+          child: buildListScaffold()),
       Expanded(
-          flex: 7,
           child: Theme(
               data: Theme.of(context).copyWith(
                   scaffoldBackgroundColor:
