@@ -103,21 +103,13 @@ class PluginBugReport extends BugReport {
   /// Scraped Universal-class object
   Map<String, dynamic> debugObject;
 
-  /// Request that caused bug report converted to a map
-  final Map<String, String>? requestMap;
-
-  /// The entire html that failed to be scraped
-  final String? scrapedHTML;
-
   PluginBugReport(
       {required super.navigatorPath,
       required super.error,
       super.stackTrace,
       required this.pluginCodeName,
       required this.isBundledPlugin,
-      required this.debugObject,
-      this.requestMap,
-      this.scrapedHTML});
+      required this.debugObject});
 
   @override
   Map<String, dynamic> toMap() => {
@@ -125,7 +117,5 @@ class PluginBugReport extends BugReport {
         "pluginCodename": pluginCodeName,
         "isBundledPlugin": isBundledPlugin,
         "debugObject": debugObject,
-        "requestMap": requestMap,
-        "scrapedHTML": scrapedHTML,
       };
 }
