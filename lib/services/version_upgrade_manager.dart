@@ -81,6 +81,9 @@ Future<bool> startUpgrade(String currentVersion) async {
       case "0.6.8":
         // The list view mode setting was removed
         await sharedStorage.remove("appearance_list_view");
+        continue case0_6_9;
+      case0_6_9:
+      case "0.6.9":
         break;
       default:
         logger.e("Unknown version: $currentVersion. Not changing anything");

@@ -1,7 +1,7 @@
 name: hedon_haven
 description: "Hedon Haven"
 publish_to: 'none'
-version: 0.6.9+2212
+version: 0.7.0+2213
 environment:
   sdk: '>=3.2.6 <4.0.0'
 
