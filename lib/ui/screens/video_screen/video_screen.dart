@@ -291,6 +291,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
               pluginCodeName: videoMetadata.plugin?.codeName ?? "Unknown",
               isBundledPlugin: videoMetadata.plugin?.isBundledPlugin ?? false,
               debugObject: videoMetadata.toMap(),
+              networkTraces: videoMetadata.networkTraces,
             )
           ],
         ),
@@ -357,6 +358,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                 pluginCodeName: comment.plugin?.codeName ?? "Unknown",
                 isBundledPlugin: comment.plugin?.isBundledPlugin ?? false,
                 debugObject: comment.toMap(),
+                networkTraces: comment.networkTraces,
               )
             ],
           ),
@@ -495,6 +497,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
               pluginCodeName: videoMetadata.plugin?.codeName ?? "Unknown",
               isBundledPlugin: videoMetadata.plugin?.isBundledPlugin ?? false,
               debugObject: videoMetadata.toMap(),
+              networkTraces: loadingError!.networkTraces,
             )
           ],
         ),

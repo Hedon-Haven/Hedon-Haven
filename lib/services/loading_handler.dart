@@ -121,7 +121,8 @@ class LoadingHandler {
               stackTrace: stacktrace.toString(),
               pluginCodeName: plugin.codeName,
               isBundledPlugin: plugin.isBundledPlugin,
-              debugObject: {}));
+              debugObject: {},
+              networkTraces: exception.networkTraces));
         }
 
         if (results != null) {
@@ -167,7 +168,8 @@ class LoadingHandler {
                   error: exception,
                   pluginCodeName: plugin.codeName,
                   isBundledPlugin: plugin.isBundledPlugin,
-                  debugObject: result.toMap()));
+                  debugObject: result.toMap(),
+                  networkTraces: pluginResultsList.networkTraces));
             }
 
             // Do not render critical exceptions in the UI
@@ -326,7 +328,8 @@ class LoadingHandler {
             stackTrace: stacktrace.toString(),
             pluginCodeName: plugin.codeName,
             isBundledPlugin: plugin.isBundledPlugin,
-            debugObject: {}));
+            debugObject: {},
+            networkTraces: exception.networkTraces));
       }
       if (newResults?.isNotEmpty ?? false) {
         List<UniversalComment> filteredComments = [];
@@ -344,7 +347,8 @@ class LoadingHandler {
                 error: exception,
                 pluginCodeName: plugin.codeName,
                 isBundledPlugin: plugin.isBundledPlugin,
-                debugObject: comment.toMap()));
+                debugObject: comment.toMap(),
+                networkTraces: newResults.networkTraces));
           }
 
           // Do not render critical exceptions in the UI
@@ -449,7 +453,8 @@ class LoadingHandler {
             stackTrace: stacktrace.toString(),
             pluginCodeName: plugin.codeName,
             isBundledPlugin: plugin.isBundledPlugin,
-            debugObject: {}));
+            debugObject: {},
+            networkTraces: exception.networkTraces));
       }
       if (newResults?.isNotEmpty ?? false) {
         for (var video in newResults!) {
@@ -463,7 +468,8 @@ class LoadingHandler {
                 error: exception,
                 pluginCodeName: plugin.codeName,
                 isBundledPlugin: plugin.isBundledPlugin,
-                debugObject: video.toMap()));
+                debugObject: video.toMap(),
+                networkTraces: newResults.networkTraces));
           }
 
           // Do not render critical exceptions in the UI
@@ -531,7 +537,8 @@ class LoadingHandler {
             stackTrace: stacktrace.toString(),
             pluginCodeName: plugin.codeName,
             isBundledPlugin: plugin.isBundledPlugin,
-            debugObject: {}));
+            debugObject: {},
+            networkTraces: exception.networkTraces));
       }
       if (newResults?.isNotEmpty ?? false) {
         for (var video in newResults!) {
@@ -545,7 +552,8 @@ class LoadingHandler {
                 error: exception,
                 pluginCodeName: plugin.codeName,
                 isBundledPlugin: plugin.isBundledPlugin,
-                debugObject: video.toMap()));
+                debugObject: video.toMap(),
+                networkTraces: newResults.networkTraces));
           }
 
           // Do not render critical exceptions in the UI

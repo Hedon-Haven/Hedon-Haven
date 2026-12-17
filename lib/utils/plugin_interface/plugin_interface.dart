@@ -326,6 +326,9 @@ class PluginInterface {
       }
     }
     list.networkTraces = call.networkTraces;
+    for (final item in list) {
+      item.networkTraces = call.networkTraces;
+    }
     return list;
   }
 
@@ -355,6 +358,9 @@ class PluginInterface {
         .map((uvp) => UniversalVideoPreview.fromMap(uvp, this))
         .toList();
     list.networkTraces = call.networkTraces;
+    for (final item in list) {
+      item.networkTraces = call.networkTraces;
+    }
     return list;
   }
 
@@ -408,6 +414,9 @@ class PluginInterface {
         .map((uc) => UniversalComment.fromMap(uc, this))
         .toList();
     list.networkTraces = call.networkTraces;
+    for (final item in list) {
+      item.networkTraces = call.networkTraces;
+    }
     return list;
   }
 
@@ -420,6 +429,9 @@ class PluginInterface {
         .map((e) => UniversalVideoPreview.fromMap(e, this))
         .toList();
     list.networkTraces = call.networkTraces;
+    for (final item in list) {
+      item.networkTraces = call.networkTraces;
+    }
     return list;
   }
 
@@ -447,6 +459,9 @@ class PluginInterface {
         .map((e) => UniversalVideoPreview.fromMap(e, this))
         .toList();
     list.networkTraces = call.networkTraces;
+    for (final item in list) {
+      item.networkTraces = call.networkTraces;
+    }
     return list;
   }
 }

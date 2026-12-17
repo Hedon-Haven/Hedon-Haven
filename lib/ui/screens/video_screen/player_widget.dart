@@ -363,6 +363,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
               pluginCodeName: widget.videoMetadata.plugin!.codeName,
               isBundledPlugin: widget.videoMetadata.plugin!.isBundledPlugin,
               debugObject: widget.videoMetadata.toMap(),
+              networkTraces: widget.videoMetadata.networkTraces,
             )
           ],
         ),

@@ -194,6 +194,7 @@ class _VideoListState extends State<VideoList> {
               pluginCodeName: videoList![index].plugin!.codeName,
               isBundledPlugin: videoList![index].plugin!.isBundledPlugin,
               debugObject: videoList![index].toMap(),
+              networkTraces: videoList![index].networkTraces,
             )
           ],
         ),

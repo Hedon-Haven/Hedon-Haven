@@ -12,6 +12,7 @@ import '/ui/widgets/options_switch.dart';
 import '/utils/exceptions.dart';
 import '/utils/global_vars.dart';
 import '/utils/plugin_interface/plugin_interface.dart';
+import '/utils/universal_formats.dart';
 
 class PluginsScreen extends StatefulWidget {
   final bool partOfOnboarding;
@@ -222,7 +223,8 @@ class _PluginsScreenState extends State<PluginsScreen> {
                       stackTrace: data.$2.toString(),
                       pluginCodeName: plugin.codeName,
                       isBundledPlugin: plugin.isBundledPlugin,
-                      debugObject: {})
+                      debugObject: {},
+                      networkTraces: data.$1.networkTraces)
                 ]),
           ),
         );

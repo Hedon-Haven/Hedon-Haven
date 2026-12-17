@@ -5,6 +5,7 @@ import 'package:system_info2/system_info2.dart';
 
 import '/utils/exceptions.dart';
 import '/utils/global_vars.dart';
+import '/utils/universal_formats.dart';
 
 Map<String, String> getAppAndDeviceInfo() {
   final view = PlatformDispatcher.instance.views.first;
@@ -103,13 +104,17 @@ class PluginBugReport extends BugReport {
   /// Scraped Universal-class object
   Map<String, dynamic> debugObject;
 
+  /// Network traces of the plugin call that caused the bug report
+  final List<NetworkTrace> networkTraces;
+
   PluginBugReport(
       {required super.navigatorPath,
       required super.error,
       super.stackTrace,
       required this.pluginCodeName,
       required this.isBundledPlugin,
-      required this.debugObject});
+      required this.debugObject,
+      this.networkTraces = const []});
 
   @override
   Map<String, dynamic> toMap() => {
@@ -117,5 +122,6 @@ class PluginBugReport extends BugReport {
         "pluginCodename": pluginCodeName,
         "isBundledPlugin": isBundledPlugin,
         "debugObject": debugObject,
+        "networkTraces": networkTraces,
       };
 }

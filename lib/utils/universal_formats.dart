@@ -93,6 +93,12 @@ extension NetworkTraces on Object {
       _networkTracesExpando[this] = value;
 }
 
+/// JsonEncoder toEncodable for displaying reports to the user: replaces the
+/// response bodies of network traces with a placeholder
+Object? displayEncodable(Object? object) => object is NetworkTrace
+    ? {...object.toMap(), "bodyBytes": "<too long to display>"}
+    : (object as dynamic).toJson();
+
 /// Returns a [ScrapingException] when a field is null, but should have been
 /// scraped from the provider
 ScrapingException? throwOnMissedField(

@@ -13,6 +13,7 @@ import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/utils/global_vars.dart';
 import '/utils/plugin_interface/plugin_interface.dart';
+import '/utils/universal_formats.dart';
 import 'bug_reports_list.dart';
 
 class BugReportScreen extends StatefulWidget {
@@ -155,8 +156,9 @@ class _BugReportScreenState extends State<BugReportScreen>
         .join('&');
   }
 
-  String combinedReport({bool includeThirdParty = false}) {
-    return JsonEncoder.withIndent("  ")
+  String combinedReport(
+      {bool includeThirdParty = false, bool forDisplay = false}) {
+    return JsonEncoder.withIndent("  ", forDisplay ? displayEncodable : null)
         .convert(combinedReportMap(includeThirdParty: includeThirdParty));
   }
 
@@ -211,7 +213,8 @@ class _BugReportScreenState extends State<BugReportScreen>
                     ),
                     padding: const EdgeInsets.all(5.0),
                     child: SelectableText(
-                        combinedReport(includeThirdParty: true),
+                        combinedReport(
+                            includeThirdParty: true, forDisplay: true),
                         style: Theme.of(context).textTheme.bodyMedium),
                   )
                 ]))));
