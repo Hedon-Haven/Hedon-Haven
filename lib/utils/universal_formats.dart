@@ -86,6 +86,9 @@ final _networkTracesExpando = Expando<List<NetworkTrace>>();
 /// bytes, ...) carry the [NetworkTrace]s of the isolate call that produced
 /// it, without changing that object's type anywhere. Attached in
 /// PluginInterface right after a result is built from the isolate reply.
+///
+/// Throws on identity-less objects (String, num, bool, record, null) -> on
+/// unknown objects (e.g. caught errors) check `is Exception` first.
 extension NetworkTraces on Object {
   List<NetworkTrace> get networkTraces => _networkTracesExpando[this] ?? [];
 

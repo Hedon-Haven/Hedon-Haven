@@ -224,7 +224,8 @@ class _PluginsScreenState extends State<PluginsScreen> {
                       pluginCodeName: plugin.codeName,
                       isBundledPlugin: plugin.isBundledPlugin,
                       debugObject: {},
-                      networkTraces: data.$1.networkTraces)
+                      networkTraces:
+                          data.$1 is Exception ? data.$1.networkTraces : [])
                 ]),
           ),
         );

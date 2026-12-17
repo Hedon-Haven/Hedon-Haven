@@ -122,7 +122,8 @@ class LoadingHandler {
               pluginCodeName: plugin.codeName,
               isBundledPlugin: plugin.isBundledPlugin,
               debugObject: {},
-              networkTraces: exception.networkTraces));
+              networkTraces:
+                  exception is Exception ? exception.networkTraces : []));
         }
 
         if (results != null) {
@@ -329,7 +330,8 @@ class LoadingHandler {
             pluginCodeName: plugin.codeName,
             isBundledPlugin: plugin.isBundledPlugin,
             debugObject: {},
-            networkTraces: exception.networkTraces));
+            networkTraces:
+                exception is Exception ? exception.networkTraces : []));
       }
       if (newResults?.isNotEmpty ?? false) {
         List<UniversalComment> filteredComments = [];
@@ -454,7 +456,8 @@ class LoadingHandler {
             pluginCodeName: plugin.codeName,
             isBundledPlugin: plugin.isBundledPlugin,
             debugObject: {},
-            networkTraces: exception.networkTraces));
+            networkTraces:
+                exception is Exception ? exception.networkTraces : []));
       }
       if (newResults?.isNotEmpty ?? false) {
         for (var video in newResults!) {
@@ -538,7 +541,8 @@ class LoadingHandler {
             pluginCodeName: plugin.codeName,
             isBundledPlugin: plugin.isBundledPlugin,
             debugObject: {},
-            networkTraces: exception.networkTraces));
+            networkTraces:
+                exception is Exception ? exception.networkTraces : []));
       }
       if (newResults?.isNotEmpty ?? false) {
         for (var video in newResults!) {

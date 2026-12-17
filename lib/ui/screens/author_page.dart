@@ -76,7 +76,7 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
               pluginCodeName: authorPage?.plugin?.codeName ?? "Unknown plugin",
               isBundledPlugin: authorPage?.plugin?.isBundledPlugin ?? false,
               debugObject: authorPage?.toMap() ?? {},
-              networkTraces: e.networkTraces)
+              networkTraces: e is Exception ? e.networkTraces : [])
         ];
         authorVideos = Future.value(null);
         setState(() {});
@@ -186,7 +186,8 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
               pluginCodeName: authorPage?.plugin?.codeName ?? "Unknown",
               isBundledPlugin: authorPage?.plugin?.isBundledPlugin ?? false,
               debugObject: authorPage?.toMap() ?? {},
-              networkTraces: loadingError!.networkTraces,
+              networkTraces:
+                  loadingError is Exception ? loadingError!.networkTraces : [],
             )
           ],
         ),

@@ -497,7 +497,8 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
               pluginCodeName: videoMetadata.plugin?.codeName ?? "Unknown",
               isBundledPlugin: videoMetadata.plugin?.isBundledPlugin ?? false,
               debugObject: videoMetadata.toMap(),
-              networkTraces: loadingError!.networkTraces,
+              networkTraces:
+                  loadingError is Exception ? loadingError!.networkTraces : [],
             )
           ],
         ),
