@@ -1,6 +1,8 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:crypto/crypto.dart';
 import 'package:system_info2/system_info2.dart';
 
 import '/utils/exceptions.dart';
@@ -58,23 +60,29 @@ Map<String, String> getAppAndDeviceInfo() {
   );
 }
 
-/// JsonEncoder toEncodable for displaying reports to the user: replaces the
-/// response bodies of network traces and the rawHtml of debugObjects with a
-/// placeholder
-Object? displayEncodable(Object? object) {
-  const placeholder = "<too long to display>";
+/// JsonEncoder toEncodable that keeps reports small: replaces the response
+/// bodies of network traces and the rawHtml of debugObjects with their length
+/// and MD5 hash
+Object? summaryEncodable(Object? object) {
   if (object is NetworkTrace) {
-    return {...object.toMap(), "bodyBytes": placeholder};
-  }
-  final json = (object as dynamic).toJson();
-  if (json case {"debugObject": Map debugObject}
-      when debugObject.containsKey("rawHtml")) {
     return {
-      ...json,
-      "debugObject": {...debugObject, "rawHtml": placeholder}
+      ...(object.toMap()..remove("bodyBytes")),
+      "bodyLength": object.bodyBytes.length,
+      "bodyMd5": md5.convert(object.bodyBytes).toString(),
     };
   }
-  return json;
+  if (object is PluginBugReport && object.debugObject.containsKey("rawHtml")) {
+    final rawHtml = utf8.encode(object.debugObject["rawHtml"]);
+    return {
+      ...object.toMap(),
+      "debugObject": {
+        ...(Map.of(object.debugObject)..remove("rawHtml")),
+        "rawHtmlLength": rawHtml.length,
+        "rawHtmlMd5": md5.convert(rawHtml).toString(),
+      }
+    };
+  }
+  return (object as dynamic).toJson();
 }
 
 /// How the bug report was submitted
