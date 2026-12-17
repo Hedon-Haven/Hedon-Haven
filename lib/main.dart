@@ -9,9 +9,9 @@ import 'package:fvp/fvp.dart' as fvp;
 import 'package:material_ui/material_ui.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:rhttp/rhttp.dart';
-import 'package:secure_app_switcher/secure_app_switcher.dart';
 import 'package:desktop_drop/desktop_drop.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:widgets_easier_privacy_guard/widgets_easier_privacy_guard.dart';
 
 import '/services/analytics_manager.dart';
 import '/services/bug_report_manager.dart';
@@ -143,7 +143,7 @@ class ViewerApp extends StatefulWidget {
       context.findAncestorStateOfType<ViewerAppState>();
 }
 
-class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
+class ViewerAppState extends State<ViewerApp> {
   // This is required to show the update dialog in the correct context
   final GlobalKey<NavigatorState> materialAppKey = ViewerApp.navigatorKey;
 
@@ -163,9 +163,6 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
       .then((value) => value ?? "Hedon Haven");
   Future<ThemeMode> themeMode = getThemeMode();
 
-  /// This controls whether the preview should be currently blocked
-  bool blockPreview = false;
-
   /// Tracks the hash of the currently hovered drop
   bool hoveringWithLink = false;
   int _selectedIndex = 0;
@@ -182,22 +179,10 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
 
     initGlobalSetState(setStateMain);
 
-    // Hide app preview by default
-    // The desktops don't support app preview hiding at an OS level
-    if (Platform.isAndroid || Platform.isIOS) {
-      SecureAppSwitcher.on();
-    }
-    sharedStorage.getBool("privacy_hide_app_preview").then((value) {
-      if (!value!) {
-        // The desktops don't support app preview hiding at an OS level
-        if (Platform.isAndroid || Platform.isIOS) {
-          SecureAppSwitcher.off();
-        }
-      }
-      setState(() => hidePreview = value);
-    });
-    // For detecting app state
-    WidgetsBinding.instance.addObserver(this);
+    // Preview is hidden by default until the stored setting is loaded
+    sharedStorage
+        .getBool("privacy_hide_app_preview")
+        .then((value) => hidePreview.value = value!);
 
     // Add global key handling for desktop
     HardwareKeyboard.instance.addHandler(
@@ -262,32 +247,8 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
 
   @override
   void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
     HardwareKeyboard.instance.removeHandler(escapeHandler);
     super.dispose();
-  }
-
-  // This is only necessary for desktops, as the mobile platforms have that feature built in
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (hidePreview) {
-      if (state == AppLifecycleState.paused ||
-          state == AppLifecycleState.inactive) {
-        if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-          logger.d("Blurring app");
-          setState(() {
-            blockPreview = true;
-          });
-        }
-      } else if (state == AppLifecycleState.resumed) {
-        if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
-          logger.d("Unblurring app");
-          setState(() {
-            blockPreview = false;
-          });
-        }
-      }
-    }
   }
 
   Future<void> performUpdate() async {
@@ -442,6 +403,15 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
                   ]);
                 },
                 */
+                builder: (context, child) => ValueListenableBuilder<bool>(
+                    valueListenable: hidePreview,
+                    builder: (context, hide, _) => PrivacyGuard(
+                        enabled: hide,
+                        // FLAG_SECURE hides the recents preview on every Android version
+                        preventScreenshot: Platform.isAndroid,
+                        overlayBuilder: (_) =>
+                            const ColoredBox(color: Colors.black),
+                        child: child!)),
                 home: DropTarget(
                   onDragEntered: (details) =>
                       setState(() => hoveringWithLink = true),
@@ -451,50 +421,43 @@ class ViewerAppState extends State<ViewerApp> with WidgetsBindingObserver {
                     setState(() => hoveringWithLink = false);
                     handleDroppedLink(details);
                   },
-                  child: Stack(children: [
-                    FutureBuilder<bool?>(
-                        future: onboardingCompleted,
-                        builder: (context, snapshotParent) {
-                          // Don't show anything until the future is done
-                          if (snapshotParent.connectionState ==
-                              ConnectionState.waiting) {
-                            return const SizedBox();
-                          }
-                          return !snapshotParent.data!
-                              ? WelcomeScreen()
-                              : FutureBuilder<String?>(
-                                  future: appearanceType,
-                                  builder: (context, snapshot) {
-                                    // Don't show anything until the future is done
-                                    if (snapshot.connectionState ==
-                                        ConnectionState.waiting) {
-                                      return const SizedBox();
-                                    }
-                                    if (!concealApp) {
-                                      logger.i(
-                                          "App concealing was disabled, loading default app");
+                  child: FutureBuilder<bool?>(
+                      future: onboardingCompleted,
+                      builder: (context, snapshotParent) {
+                        // Don't show anything until the future is done
+                        if (snapshotParent.connectionState ==
+                            ConnectionState.waiting) {
+                          return const SizedBox();
+                        }
+                        return !snapshotParent.data!
+                            ? WelcomeScreen()
+                            : FutureBuilder<String?>(
+                                future: appearanceType,
+                                builder: (context, snapshot) {
+                                  // Don't show anything until the future is done
+                                  if (snapshot.connectionState ==
+                                      ConnectionState.waiting) {
+                                    return const SizedBox();
+                                  }
+                                  if (!concealApp) {
+                                    logger.i(
+                                        "App concealing was disabled, loading default app");
+                                    return buildRealApp();
+                                  }
+                                  switch (snapshot.data!) {
+                                    case "GSM Settings":
+                                      return FakeSettingsScreen(
+                                          parentStopConcealing:
+                                              parentStopConcealing);
+                                    case "Reminders":
+                                      return FakeRemindersScreen(
+                                          parentStopConcealing:
+                                              parentStopConcealing);
+                                    default:
                                       return buildRealApp();
-                                    }
-                                    switch (snapshot.data!) {
-                                      case "GSM Settings":
-                                        return FakeSettingsScreen(
-                                            parentStopConcealing:
-                                                parentStopConcealing);
-                                      case "Reminders":
-                                        return FakeRemindersScreen(
-                                            parentStopConcealing:
-                                                parentStopConcealing);
-                                      default:
-                                        return buildRealApp();
-                                    }
-                                  });
-                        }),
-                    if (blockPreview) ...[
-                      Positioned.fill(
-                        child: Container(color: Colors.black),
-                      ),
-                    ]
-                  ]),
+                                  }
+                                });
+                      }),
                 ));
           });
     });

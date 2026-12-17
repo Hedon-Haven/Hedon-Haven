@@ -10,6 +10,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   quickjs_engine
   url_launcher_windows
   share_plus
+  widgets_easier_privacy_guard
 )
 
 list(APPEND FLUTTER_FFI_PLUGIN_LIST

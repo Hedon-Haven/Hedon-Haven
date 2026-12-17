@@ -958,14 +958,6 @@ packages:
       url: "https://codeberg.org/Hedon-dev/rhttp"
     source: git
     version: "0.18.0"
-  secure_app_switcher:
-    dependency: "direct main"
-    description:
-      name: secure_app_switcher
-      sha256: "0d9cd47ca3174afd1a9e2a592b643347841124d26a4de82659eb824209c1e0d4"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.0"
   share_plus:
     dependency: "direct main"
     description:
@@ -1387,6 +1379,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.3"
+  widgets_easier_privacy_guard:
+    dependency: "direct main"
+    description:
+      name: widgets_easier_privacy_guard
+      sha256: "5d05dd71233ada230c5e111f7e9b47128dcfe99aefa89996ffd25d7dab405a26"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.0.0"
   win32:
     dependency: transitive
     description:

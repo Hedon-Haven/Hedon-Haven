@@ -17,6 +17,7 @@ import shared_preferences_foundation
 import url_launcher_macos
 import video_player_avfoundation
 import wakelock_plus
+import widgets_easier_privacy_guard
 
 func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   ConnectivityPlusPlugin.register(with: registry.registrar(forPlugin: "ConnectivityPlusPlugin"))
@@ -31,4 +32,5 @@ func RegisterGeneratedPlugins(registry: FlutterPluginRegistry) {
   UrlLauncherPlugin.register(with: registry.registrar(forPlugin: "UrlLauncherPlugin"))
   VideoPlayerPlugin.register(with: registry.registrar(forPlugin: "VideoPlayerPlugin"))
   WakelockPlusMacosPlugin.register(with: registry.registrar(forPlugin: "WakelockPlusMacosPlugin"))
+  WidgetsEasierPrivacyGuardPlugin.register(with: registry.registrar(forPlugin: "WidgetsEasierPrivacyGuardPlugin"))
 }

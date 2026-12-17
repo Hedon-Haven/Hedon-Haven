@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -49,8 +50,8 @@ late StreamController<DesktopShortcut> desktopShortcutEvent;
 /// Global visual app reload. MUST be set from initGlobalSetState, NOT from the main initGlobalVars()
 late void Function() globalSetState;
 
-/// This stores the global setting of whether the preview should be hidden
-bool hidePreview = true;
+/// This stores the global setting of whether the app preview should be hidden
+final ValueNotifier<bool> hidePreview = ValueNotifier(true);
 
 // Make this bool a global var, -> user only sees the warning once per session
 bool thirdPartyPluginWarningShown = false;

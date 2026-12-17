@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:material_ui/material_ui.dart';
-import 'package:secure_app_switcher/secure_app_switcher.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '/ui/utils/toast_notification.dart';
@@ -42,16 +39,8 @@ class _PrivacyScreenState extends State<PrivacyScreen> {
                               onToggled: (value) async {
                                 await sharedStorage.setBool(
                                     "privacy_hide_app_preview", value);
-                                // Force an immediate update
-                                if (Platform.isAndroid || Platform.isIOS) {
-                                  if (!value) {
-                                    SecureAppSwitcher.off();
-                                  } else {
-                                    SecureAppSwitcher.on();
-                                  }
-                                }
-                                // the hidePreview var is from main.dart
-                                setState(() => hidePreview = value);
+                                // the hidePreview var is listened to in main.dart
+                                setState(() => hidePreview.value = value);
                               });
                         }),
                     FutureBuilder<bool?>(
