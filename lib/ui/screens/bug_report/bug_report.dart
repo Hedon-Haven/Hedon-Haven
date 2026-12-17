@@ -218,10 +218,10 @@ class _BugReportScreenState extends State<BugReportScreen>
         context: context,
         builder: (BuildContext context) => ThemedDialog(
             title: "Bug report in JSON form",
-            primaryText: "Close",
-            onPrimary: () => Navigator.pop(context),
-            secondaryText: "Export full report",
-            onSecondary: () => exportReportZip(),
+            primaryText: "Export full report",
+            onPrimary: () => exportReportZip(),
+            secondaryText: "Close",
+            onSecondary: () => Navigator.pop(context),
             content: SingleChildScrollView(
                 child: Column(
                     spacing: 10,
