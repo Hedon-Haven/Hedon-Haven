@@ -279,7 +279,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   void updateProgressThumbnailPosition(ThumbDragDetails position) {
     if (widget.progressThumbnails?.isNotEmpty ?? false) {
       timelineProgressThumbnail =
-          widget.progressThumbnails![position.timeStamp.inSeconds];
+          widget.progressThumbnails![position.progress.inSeconds];
     }
 
     double screenWidth = MediaQuery.of(context).size.width;
