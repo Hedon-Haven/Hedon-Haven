@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:hedon_haven/utils/exceptions.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
@@ -189,7 +191,7 @@ class _BugReportScreenState extends State<BugReportScreen>
 
   /// Shares a zip with the full report and the response bodies of all
   /// network traces as separate files. Returns false if the user dismissed
-  /// the share sheet
+  /// the share sheet or save dialog
   Future<bool> exportReportZip() async {
     final archive = Archive();
     // The same trace can be part of several reports -> only add it once
@@ -208,9 +210,17 @@ class _BugReportScreenState extends State<BugReportScreen>
     }).convert(combinedReportMap(includeThirdParty: true));
     archive.addFile(ArchiveFile.string("report.json", reportJson));
 
+    final zipBytes = Uint8List.fromList(ZipEncoder().encode(archive));
+    // share_plus cannot share files on Linux -> have the user pick a location
+    if (Platform.isLinux) {
+      return await FilePicker.saveFile(
+              fileName: "bug-report.zip", bytes: zipBytes) !=
+          null;
+    }
+
     final zipFile =
         File("${(await getTemporaryDirectory()).path}/bug-report.zip");
-    await zipFile.writeAsBytes(ZipEncoder().encode(archive));
+    await zipFile.writeAsBytes(zipBytes);
     final result = await SharePlus.instance
         .share(ShareParams(files: [XFile(zipFile.path)]));
     return result.status != ShareResultStatus.dismissed;
