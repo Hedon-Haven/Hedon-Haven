@@ -15,8 +15,8 @@ import '/utils/global_vars.dart';
 Future<bool> submitBugReport(Map<String, dynamic> combinedBugReport) async {
   // No need to use the salt here, since we just need a random id for this report
   String randomID =
-  List.generate(12, (_) => Random.secure().nextInt(16).toRadixString(16))
-      .join();
+      List.generate(12, (_) => Random.secure().nextInt(16).toRadixString(16))
+          .join();
   String body = jsonEncode({
     "api_key": "phc_sGppPfQfhdrzQCWRG4BiTaFm6y5XPYE5x36EiQrSGN7w",
     "event": "bug_report",
@@ -26,7 +26,7 @@ Future<bool> submitBugReport(Map<String, dynamic> combinedBugReport) async {
       r"$process_person_profile": false,
       "bugReportData": combinedBugReport
     },
-  });
+  }, toEncodable: summaryEncodable);
 
   logger.i("Sending bug reports to PostHog with body $body");
   Response response = await client.post(
