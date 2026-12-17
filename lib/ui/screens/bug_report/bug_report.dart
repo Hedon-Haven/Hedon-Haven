@@ -604,9 +604,9 @@ class _BugReportScreenState extends State<BugReportScreen>
           style: IconButton.styleFrom(
               backgroundColor:
                   Theme.of(context).colorScheme.secondaryContainer),
-          icon: Icon(Icons.raw_on,
+          icon: Icon(Icons.share,
               color: Theme.of(context).colorScheme.onSecondaryContainer),
-          onPressed: () => showRawDialog()),
+          onPressed: () => exportReportZip()),
       ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: Theme.of(context).colorScheme.primary,
@@ -625,9 +625,9 @@ class _BugReportScreenState extends State<BugReportScreen>
           style: IconButton.styleFrom(
               backgroundColor:
                   Theme.of(context).colorScheme.secondaryContainer),
-          icon: Icon(Icons.share,
+          icon: Icon(Icons.raw_on,
               color: Theme.of(context).colorScheme.onSecondaryContainer),
-          onPressed: () => exportReportZip())
+          onPressed: () => showRawDialog())
     ]);
   }
 }
