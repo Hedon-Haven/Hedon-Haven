@@ -22,11 +22,11 @@ dependencies:
   dynamic_color: ^2.1.0
   wakelock_plus: ^1.8.0
   package_info_plus: ^10.2.2
-  connectivity_plus: ^7.1.1
+  connectivity_plus: ^7.3.1
   skeletonizer: ^3.0.0
   sqflite_common_ffi: ^2.4.8
   sqlite3_flutter_libs: ^0.6.0+eol
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   toastification: ^3.2.2
   system_info2: ^4.2.0
   package_installer_plus: ^1.0.0
@@ -58,9 +58,7 @@ dependencies:
   material_ui: ^1.14.0
 
 dependency_overrides:
-  # pin to avoid: Value of type 'NWPath' has no member 'isUltraConstrained'
-  connectivity_plus: 7.0.0
-  # newer version requires compileSdk 37, but rhttp needs 36 and flutterCompileSdk is also 36
+  # newer version requires compileSdk 37, but flutterCompileSdk is still 36
   receive_sharing_intent: 1.8.1
 
 
