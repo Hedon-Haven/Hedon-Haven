@@ -70,21 +70,22 @@ Third party plugin errors are never automatically submitted.
 - How the report was submitted: automatically, after user approval, or manually
 - An optional user-written message
 - One entry per error. Each entry contains:
-  - The screen the error occurred on
-  - The error message
-  - Whether it is an expected failure, e.g. a timeout or no internet connection
-  - A stack trace pointing to where the error happened in the app's code
+    - The screen the error occurred on
+    - The error message
+    - Whether it is an expected failure, e.g. a timeout or no internet connection
+    - A stack trace pointing to where the error happened in the app's code
 - Errors caused by a bundled plugin additionally contain:
-  - The name of the plugin
-  - The data the plugin had loaded when the error occurred, e.g. the details of the video, comment
-    or author page it was processing (title, description, etc.). The raw HTML of that page is not
-    included, only its length and an MD5 checksum.
-  - The network requests the plugin made during the failed call: the requested URL (which can
-    contain search terms or video IDs), the request headers the plugin set, the status code and the
-    response headers. Response bodies are not included, only their length and an MD5 checksum.
+    - The name of the plugin
+    - The data the plugin had loaded when the error occurred, e.g. the details of the video, comment
+      or author page it was processing (title, description, etc.). The raw HTML of that page is not
+      included, only its length and an MD5 checksum.
+    - The network requests the plugin made during the failed call: the requested URL (which can
+      contain search terms or video IDs), the request headers the plugin set, the status code and
+      the
+      response headers. Response bodies are not included, only their length and an MD5 checksum.
 
 Reports exported by the user as a zip file (e.g. to attach them to an issue) additionally contain
-the full response bodies and the full raw HTML. These cannot be sent automatically and must be 
+the full response bodies and the full raw HTML. These cannot be sent automatically and must be
 shared manually by the user.
 
 #### This is what a real bug report event looks like on the analytics side:
