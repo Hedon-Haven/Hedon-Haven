@@ -188,8 +188,9 @@ class _BugReportScreenState extends State<BugReportScreen>
   }
 
   /// Shares a zip with the full report and the response bodies of all
-  /// network traces as separate files
-  Future<void> exportReportZip() async {
+  /// network traces as separate files. Returns false if the user dismissed
+  /// the share sheet
+  Future<bool> exportReportZip() async {
     final archive = Archive();
     // The same trace can be part of several reports -> only add it once
     final traceFiles = Map<NetworkTrace, String>.identity();
@@ -210,7 +211,29 @@ class _BugReportScreenState extends State<BugReportScreen>
     final zipFile =
         File("${(await getTemporaryDirectory()).path}/bug-report.zip");
     await zipFile.writeAsBytes(ZipEncoder().encode(archive));
-    await SharePlus.instance.share(ShareParams(files: [XFile(zipFile.path)]));
+    final result = await SharePlus.instance
+        .share(ShareParams(files: [XFile(zipFile.path)]));
+    return result.status != ShareResultStatus.dismissed;
+  }
+
+  /// Explains the zip, exports it and returns true once the user has shared it
+  Future<bool> showExportZipDialog() {
+    return showDialog<bool>(
+        context: context,
+        builder: (BuildContext context) => ThemedDialog(
+            title: "Export the report first",
+            primaryText: "Export zip",
+            onPrimary: () async {
+              if (await exportReportZip()) {
+                if (context.mounted) Navigator.pop(context, true);
+              } else if (context.mounted) {
+                showToast("Report was not exported", context);
+              }
+            },
+            secondaryText: "Cancel",
+            onSecondary: () => Navigator.pop(context, false),
+            content: const Text("Save the report zip, then attach it in the "
+                "issue tracker."))).then((exported) => exported ?? false);
   }
 
   void showRawDialog() async {
@@ -285,7 +308,7 @@ class _BugReportScreenState extends State<BugReportScreen>
                 subtitle: Text("https://issues.hedon-haven.top"),
                 leading: Icon(Icons.bug_report),
                 onTap: () async {
-                  await exportReportZip();
+                  if (!await showExportZipDialog()) return;
                   _appResumedCompleter = Completer<void>();
                   bool submittedReport = await launchUrl(
                       Uri.parse("https://issues.hedon-haven.top"));
@@ -381,7 +404,7 @@ class _BugReportScreenState extends State<BugReportScreen>
                                 "tracker URL.${plugin.contactEmail == null ? "" : " Please submit the bug report via email instead."}")));
                     return;
                   }
-                  await exportReportZip();
+                  if (!await showExportZipDialog()) return;
                   _appResumedCompleter = Completer<void>();
                   bool submittedReport =
                       await launchUrl(Uri.parse(plugin.issueTrackerUrl!));
