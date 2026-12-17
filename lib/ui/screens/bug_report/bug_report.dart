@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
-import 'package:flutter/services.dart';
+import 'package:archive/archive.dart';
 import 'package:hedon_haven/utils/exceptions.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '/services/analytics_manager.dart' as analytics;
@@ -13,6 +16,7 @@ import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/utils/global_vars.dart';
 import '/utils/plugin_interface/plugin_interface.dart';
+import '/utils/universal_formats.dart';
 import 'bug_reports_list.dart';
 
 class BugReportScreen extends StatefulWidget {
@@ -155,9 +159,8 @@ class _BugReportScreenState extends State<BugReportScreen>
         .join('&');
   }
 
-  String combinedReport(
-      {bool includeThirdParty = false, bool forDisplay = false}) {
-    return JsonEncoder.withIndent("  ", forDisplay ? displayEncodable : null)
+  String combinedReport({bool includeThirdParty = false}) {
+    return JsonEncoder.withIndent("  ", summaryEncodable)
         .convert(combinedReportMap(includeThirdParty: includeThirdParty));
   }
 
@@ -184,10 +187,30 @@ class _BugReportScreenState extends State<BugReportScreen>
     };
   }
 
-  Future<void> copyCombinedReport() async {
-    await Clipboard.setData(
-        ClipboardData(text: combinedReport(includeThirdParty: true)));
-    showToast("Entire bug report copied to clipboard as JSON", context);
+  /// Shares a zip with the full report and the response bodies of all
+  /// network traces as separate files
+  Future<void> exportReportZip() async {
+    final archive = Archive();
+    // The same trace can be part of several reports -> only add it once
+    final traceFiles = Map<NetworkTrace, String>.identity();
+    final reportJson = JsonEncoder.withIndent("  ", (object) {
+      if (object is NetworkTrace) {
+        final file = traceFiles.putIfAbsent(object, () {
+          final name =
+              "network_traces/${traceFiles.length}.${object.fileExtension}";
+          archive.addFile(ArchiveFile.bytes(name, object.bodyBytes));
+          return name;
+        });
+        return {...(object.toMap()..remove("bodyBytes")), "bodyFile": file};
+      }
+      return (object as dynamic).toJson();
+    }).convert(combinedReportMap(includeThirdParty: true));
+    archive.addFile(ArchiveFile.string("report.json", reportJson));
+
+    final zipFile =
+        File("${(await getTemporaryDirectory()).path}/bug-report.zip");
+    await zipFile.writeAsBytes(ZipEncoder().encode(archive));
+    await SharePlus.instance.share(ShareParams(files: [XFile(zipFile.path)]));
   }
 
   void showRawDialog() async {
@@ -197,8 +220,8 @@ class _BugReportScreenState extends State<BugReportScreen>
             title: "Bug report in JSON form",
             primaryText: "Close",
             onPrimary: () => Navigator.pop(context),
-            secondaryText: "Copy",
-            onSecondary: () => copyCombinedReport(),
+            secondaryText: "Export full report",
+            onSecondary: () => exportReportZip(),
             content: SingleChildScrollView(
                 child: Column(
                     spacing: 10,
@@ -212,8 +235,7 @@ class _BugReportScreenState extends State<BugReportScreen>
                     ),
                     padding: const EdgeInsets.all(5.0),
                     child: SelectableText(
-                        combinedReport(
-                            includeThirdParty: true, forDisplay: true),
+                        combinedReport(includeThirdParty: true),
                         style: Theme.of(context).textTheme.bodyMedium),
                   )
                 ]))));
@@ -263,7 +285,7 @@ class _BugReportScreenState extends State<BugReportScreen>
                 subtitle: Text("https://issues.hedon-haven.top"),
                 leading: Icon(Icons.bug_report),
                 onTap: () async {
-                  await copyCombinedReport();
+                  await exportReportZip();
                   _appResumedCompleter = Completer<void>();
                   bool submittedReport = await launchUrl(
                       Uri.parse("https://issues.hedon-haven.top"));
@@ -359,7 +381,7 @@ class _BugReportScreenState extends State<BugReportScreen>
                                 "tracker URL.${plugin.contactEmail == null ? "" : " Please submit the bug report via email instead."}")));
                     return;
                   }
-                  await copyCombinedReport();
+                  await exportReportZip();
                   _appResumedCompleter = Completer<void>();
                   bool submittedReport =
                       await launchUrl(Uri.parse(plugin.issueTrackerUrl!));
@@ -603,9 +625,9 @@ class _BugReportScreenState extends State<BugReportScreen>
           style: IconButton.styleFrom(
               backgroundColor:
                   Theme.of(context).colorScheme.secondaryContainer),
-          icon: Icon(Icons.copy_all,
+          icon: Icon(Icons.share,
               color: Theme.of(context).colorScheme.onSecondaryContainer),
-          onPressed: () => copyCombinedReport())
+          onPressed: () => exportReportZip())
     ]);
   }
 }
