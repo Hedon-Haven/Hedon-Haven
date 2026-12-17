@@ -2,11 +2,11 @@ import 'dart:convert';
 import 'dart:isolate';
 import 'dart:typed_data';
 
-import 'package:quickjs_engine/quickjs_engine.dart';
 import 'package:html/dom.dart';
 import 'package:html/parser.dart';
 import 'package:html_unescape/html_unescape.dart';
 import 'package:image/image.dart';
+import 'package:quickjs_engine/quickjs_engine.dart';
 
 import '/utils/bundled_plugin.dart';
 import '/utils/exceptions.dart';
