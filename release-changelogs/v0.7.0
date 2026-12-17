@@ -1,0 +1,20 @@
+- Bug reports now include the network requests and responses recorded during plugin calls
+- Bug reports are now exported as a zip instead of being copied to the clipboard
+- Raw HTML is now shown as hash + length and full HTML reports are no longer sent to PostHog
+
+- Unified desktop/foldable mode detection logic across supported screens
+- Added pull-to-refresh and a refresh button to home and results + refresh shortcut for desktop
+- The settings screen's right panel now resizes more dynamically
+- Added padding around suggested videos on the video screen in desktop mode
+- Fixed the video player not filling the screen in fullscreen in desktop mode
+- Removed focus border in Android desktop mode
+
+- Plugin stack traces are now preserved when errors are rethrown in the main isolate
+- Pornhub now dynamically falls back to the `.org` domain
+- Fixed `entityID` scraping in xhamster
+
+- Replaced the JS engine used for bundled plugins (`flutter_js` -> `quickjs_engine`)
+- Replaced abandoned libraries: `secure_app_switcher` -> `widgets_easier_privacy_guard` (now cross-platform), `super_drag_and_drop` -> `desktop_drop`
+- Updated dependencies
+
+**Full Changelog**: https://github.com/Hedon-Haven/Hedon-Haven/compare/v0.6.9...v0.7.0
