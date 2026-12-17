@@ -20,9 +20,7 @@ void showUpdateDialog(UpdateManager updateManager, BuildContext parentContext) {
                   onPopInvoked: (_) {},
                   child: ThemedDialog(
                     title: failReason != null ? "Update failed" : "App update",
-                    content: SingleChildScrollView(
-                        child:
-                            Column(mainAxisSize: MainAxisSize.min, children: [
+                    content: Column(mainAxisSize: MainAxisSize.min, children: [
                       Padding(
                           padding: failReason == null
                               ? const EdgeInsets.only(bottom: 20)
@@ -42,32 +40,38 @@ void showUpdateDialog(UpdateManager updateManager, BuildContext parentContext) {
                       if (updateManager.latestChangeLog != null &&
                           !isDownloadingUpdate &&
                           failReason == null) ...[
-                        Column(
+                        Flexible(
+                            child: Column(
+                          mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                                 "Latest changelog for ${updateManager.latestTag}: ",
                                 style: Theme.of(context).textTheme.titleMedium),
                             const SizedBox(height: 5),
-                            Container(
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.surface,
-                                  borderRadius: BorderRadius.circular(5.0),
-                                ),
-                                child: Padding(
-                                    padding: const EdgeInsets.all(5.0),
-                                    child: Text(updateManager.latestChangeLog!,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall)))
+                            Flexible(
+                                child: Container(
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Theme.of(context).colorScheme.surface,
+                                      borderRadius: BorderRadius.circular(5.0),
+                                    ),
+                                    child: SingleChildScrollView(
+                                        child: Padding(
+                                            padding: const EdgeInsets.all(5.0),
+                                            child: Text(
+                                                updateManager.latestChangeLog!,
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodySmall)))))
                           ],
-                        )
+                        ))
                       ],
                       if (isDownloadingUpdate && failReason == null) ...[
                         LinearProgressIndicator(
                             value: updateManager.downloadProgress)
                       ]
-                    ])),
+                    ]),
                     // Only show buttons if update is not downloading
                     primaryText: isDownloadingUpdate
                         ? null
