@@ -13,7 +13,6 @@ import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/utils/global_vars.dart';
 import '/utils/plugin_interface/plugin_interface.dart';
-import '/utils/universal_formats.dart';
 import 'bug_reports_list.dart';
 
 class BugReportScreen extends StatefulWidget {

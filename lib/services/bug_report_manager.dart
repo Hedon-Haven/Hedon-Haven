@@ -58,6 +58,25 @@ Map<String, String> getAppAndDeviceInfo() {
   );
 }
 
+/// JsonEncoder toEncodable for displaying reports to the user: replaces the
+/// response bodies of network traces and the rawHtml of debugObjects with a
+/// placeholder
+Object? displayEncodable(Object? object) {
+  const placeholder = "<too long to display>";
+  if (object is NetworkTrace) {
+    return {...object.toMap(), "bodyBytes": placeholder};
+  }
+  final json = (object as dynamic).toJson();
+  if (json case {"debugObject": Map debugObject}
+      when debugObject.containsKey("rawHtml")) {
+    return {
+      ...json,
+      "debugObject": {...debugObject, "rawHtml": placeholder}
+    };
+  }
+  return json;
+}
+
 /// How the bug report was submitted
 /// automatic: Report was created and submitted fully automatically without user interaction
 /// userApproved: Report was created automatically and sent after user approval

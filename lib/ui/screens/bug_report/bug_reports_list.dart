@@ -8,7 +8,6 @@ import '/services/plugin_manager.dart';
 import '/utils/exceptions.dart';
 import '/utils/global_vars.dart';
 import '/utils/plugin_interface/plugin_interface.dart';
-import '/utils/universal_formats.dart';
 import 'bug_report.dart';
 
 class BugReportsListScreen extends StatefulWidget {
