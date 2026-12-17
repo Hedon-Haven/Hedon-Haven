@@ -266,7 +266,8 @@ Widget buildAuthorWidget(BuildContext context, VideoPlayerScreenState vps) {
                   onPressed: () => openContainer(),
                   child: Row(
                       mainAxisSize:
-                      context.screenSize != ScreenSize.expanded ? MainAxisSize.max : MainAxisSize.min,
+                      context.screenSize != ScreenSize.expanded ? MainAxisSize
+                          .max : MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Skeleton.replace(
@@ -302,7 +303,9 @@ Widget buildAuthorWidget(BuildContext context, VideoPlayerScreenState vps) {
                         ),
                         SizedBox(width: 10),
                         Flexible(
-                          fit: context.screenSize != ScreenSize.expanded ? FlexFit.tight : FlexFit.loose,
+                          fit: context.screenSize != ScreenSize.expanded
+                              ? FlexFit.tight
+                              : FlexFit.loose,
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -548,7 +551,9 @@ Widget buildTopLevelCommentSection(BuildContext context,
             .surface,
         // Set the background color of the container
         borderRadius: BorderRadius.circular(
-            context.screenSize != ScreenSize.expanded ? 25 : 0), // Set the border radius
+            context.screenSize != ScreenSize.expanded
+                ? 25
+                : 0), // Set the border radius
       ),
       // build as many widgets as there are in the list
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -667,7 +672,10 @@ Widget buildTopLevelCommentSection(BuildContext context,
                                     .onSurfaceVariant)))
                         : Padding(
                         padding: EdgeInsets.only(
-                            top: 10, left: context.screenSize != ScreenSize.expanded ? 15 : 5),
+                            top: 10,
+                            left: context.screenSize != ScreenSize.expanded
+                                ? 15
+                                : 5),
                         child: buildComment(
                             context, vps, vps.comments![index]));
                   },
@@ -691,7 +699,8 @@ Widget buildReplyCommentSection(BuildContext context,
             .of(context)
             .colorScheme
             .surface,
-        borderRadius: BorderRadius.circular(context.screenSize != ScreenSize.expanded ? 25 : 0),
+        borderRadius: BorderRadius.circular(
+            context.screenSize != ScreenSize.expanded ? 25 : 0),
       ),
       // build as many widgets as there are in the list
       child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -776,11 +785,16 @@ Widget buildReplyCommentSection(BuildContext context,
                             .surfaceVariant
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(
-                            context.screenSize != ScreenSize.expanded ? 0 : 25)),
+                            context.screenSize != ScreenSize.expanded
+                                ? 0
+                                : 25)),
                     child: Padding(
                       // only insert some space at the top for the first ListTile
                         padding: EdgeInsets.only(
-                            top: 10, left: context.screenSize != ScreenSize.expanded ? 15 : 5),
+                            top: 10,
+                            left: context.screenSize != ScreenSize.expanded
+                                ? 15
+                                : 5),
                         child: index == 0
                             ? buildComment(
                             context, vps, topLevelComment,

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:ui';
 
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -9,7 +10,6 @@ import 'package:fvp/fvp.dart' as fvp;
 import 'package:material_ui/material_ui.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:rhttp/rhttp.dart';
-import 'package:desktop_drop/desktop_drop.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:widgets_easier_privacy_guard/widgets_easier_privacy_guard.dart';
 
