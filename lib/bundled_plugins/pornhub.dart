@@ -89,13 +89,17 @@ void initBundledPluginIsolate(SendPort mainSendPort) {
 }
 
 class _PornhubIsolate extends BundledPluginIsolate {
-  // Private hardcoded vars
-  final String _videoEndpoint =
-      "https://www.pornhub.com/view_video.php?viewkey=";
-  final String _searchEndpoint = "https://www.pornhub.com/video/search?search=";
+  // Preferred domain is .com, init falls back to .org if .com is unreachable
+  String _baseUrl = "https://www.pornhub.com";
 
-  final String _channelEndpoint = "https://www.pornhub.com/channels/";
-  final String _modelEndpoint = "https://www.pornhub.com/model/";
+  // Private hardcoded vars
+  String get _videoEndpoint => "$_baseUrl/view_video.php?viewkey=";
+
+  String get _searchEndpoint => "$_baseUrl/video/search?search=";
+
+  String get _channelEndpoint => "$_baseUrl/channels/";
+
+  String get _modelEndpoint => "$_baseUrl/model/";
 
   final Map<String, String> _sortingTypeMap = {
     "Relevance": "",
@@ -191,10 +195,10 @@ class _PornhubIsolate extends BundledPluginIsolate {
           iD: iD,
           title: title,
           thumbnail: thumbnail,
-          thumbnailHttpHeaders: {"Referer": "https://www.pornhub.com/"},
+          thumbnailHttpHeaders: {"Referer": "$_baseUrl/"},
           previewVideo:
               tryParse(() => Uri.parse(imageDiv!.attributes["data-webm"]!)),
-          previewVideoHttpHeaders: {"Referer": "https://www.pornhub.com/"},
+          previewVideoHttpHeaders: {"Referer": "$_baseUrl/"},
           duration: tryParse(() => Duration(seconds: durationInSeconds!)),
           viewsTotal: views,
           ratingsPositivePercent: null,
@@ -346,11 +350,18 @@ class _PornhubIsolate extends BundledPluginIsolate {
     // To be able to make search suggestion requests later, both a session cookie and a token are needed
     // Get the sessions cookie (called ss) from the response headers
     String? setCookies;
-    HttpResponse response = await httpRequest("https://www.pornhub.com");
+    late HttpResponse response;
+    for (String tld in ["com", "org"]) {
+      _baseUrl = "https://www.pornhub.$tld";
+      response = await httpRequest(_baseUrl);
+      if (response.statusCode == 200) break;
+      logWarning("$_baseUrl returned status code ${response.statusCode}");
+    }
     if (response.statusCode != 200) {
       throw Exception("Failed to initialize plugin. "
           "Received status code ${response.statusCode}");
     }
+    logInfo("Using $_baseUrl");
     setCookies = response.headers["set-cookie"];
     logDebug("Set cookies received: $setCookies");
     Document rawHtml = parse(response.body);
@@ -460,8 +471,8 @@ class _PornhubIsolate extends BundledPluginIsolate {
     // -> load main homepage first, then load first video homepage
     if (page == 0) {
       // page=0 returns a different page than requesting the base website
-      logDebug("Requesting https://www.pornhub.com");
-      var response = await _performGetRequest("https://www.pornhub.com",
+      logDebug("Requesting $_baseUrl");
+      var response = await _performGetRequest(_baseUrl,
           // Mobile video image previews are higher quality
           headers: {"Cookie": "platform=mobile; platform_forced=1"});
       if (response.statusCode != 200) {
@@ -479,11 +490,10 @@ class _PornhubIsolate extends BundledPluginIsolate {
         return element.children.isNotEmpty;
       }).toList();
     } else {
-      logDebug("Requesting https://www.pornhub.com/video?page=$page");
-      var response =
-          await _performGetRequest("https://www.pornhub.com/video?page=$page",
-              // Mobile video image previews are higher quality
-              headers: {"Cookie": "platform=mobile; platform_forced=1"});
+      logDebug("Requesting $_baseUrl/video?page=$page");
+      var response = await _performGetRequest("$_baseUrl/video?page=$page",
+          // Mobile video image previews are higher quality
+          headers: {"Cookie": "platform=mobile; platform_forced=1"});
       if (response.statusCode != 200) {
         logError("Error downloading html: ${response.statusCode}");
         throw Exception("Error downloading html: ${response.statusCode}");
@@ -517,7 +527,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
   Future<List<String>> getSearchSuggestions(String searchString) async {
     logDebug("Getting search suggestions for $searchString");
     final String requestUri =
-        "https://www.pornhub.com/api/v1/video/search_autocomplete?token=${_sessionCookies["token"]}&q=$searchString";
+        "$_baseUrl/api/v1/video/search_autocomplete?token=${_sessionCookies["token"]}&q=$searchString";
     final response = await _performGetRequest(requestUri);
     Map<String, dynamic> data = jsonDecode(response.body);
     // The search results are just returned as key value pairs of numbers
@@ -699,7 +709,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
     return UniversalVideoMetadata(
       iD: videoId,
       m3u8Uris: m3u8Map,
-      playbackHttpHeaders: {"Referer": "https://www.pornhub.com/"},
+      playbackHttpHeaders: {"Referer": "$_baseUrl/"},
       title: jscriptMap["video_title"]!,
       universalVideoPreview: uvp,
       authorID: authorId,
@@ -939,7 +949,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
                   "commentBtn showMore viewRepliesBtn upperCase") {
                 // the url is included in the button
                 final repliesResponse = await _performGetRequest(
-                    "https://www.pornhub.com${subChild
+                    "$_baseUrl${subChild
                         .attributes["data-ajax-url"]!}",
                     headers: {"Cookie": "KEY=${_sessionCookies["KEY"]}"});
                 Document rawReplyComments = parse(repliesResponse.body);
@@ -983,7 +993,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
     String internalCommentsID =
     jscriptMap["playbackTracking"]["video_id"].toString();
 
-    String commentsUri = "https://www.pornhub.com/comment/show"
+    String commentsUri = "$_baseUrl/comment/show"
         "?id=$internalCommentsID"
     // not sure what exactly the upper limit is, but pornhub doesn't seem to throw an error
         "&limit=9999"
@@ -1094,7 +1104,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
       for (Element link in pageHtml.querySelectorAll("div.featuredIn a")) {
         advancedDescription ??= {};
         advancedDescription["Featured in ${link.text.trim()}"] =
-        "https://www.pornhub.com${link.attributes["href"]!}";
+        "$_baseUrl${link.attributes["href"]!}";
       }
     } catch (e, stacktrace) {
       logWarning("Error parsing advanced description: $e\n$stacktrace");
@@ -1143,7 +1153,7 @@ class _PornhubIsolate extends BundledPluginIsolate {
           channelLinks.first.text.trim():
           channelLinks.first.attributes["href"]!,
           "Channel owner page":
-          "https://www.pornhub.com${channelLinks.last.attributes["href"]!}"
+          "$_baseUrl${channelLinks.last.attributes["href"]!}"
         };
       }
     } catch (e, stacktrace) {
