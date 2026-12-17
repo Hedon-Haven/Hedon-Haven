@@ -156,9 +156,8 @@ class _BugReportsListScreenState extends State<BugReportsListScreen> {
         tilePadding: const EdgeInsets.only(left: 16, right: 8),
         children: [
           TextFormField(
-              initialValue:
-                  JsonEncoder.withIndent("    ", displayEncodable)
-                      .convert(report.toMap()),
+              initialValue: JsonEncoder.withIndent("    ", displayEncodable)
+                  .convert(report.toMap()),
               readOnly: true,
               maxLines: null,
               style: TextStyle(
