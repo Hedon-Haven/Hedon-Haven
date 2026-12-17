@@ -31,14 +31,7 @@ void dumpNetworkTraces(String dirPath, List<NetworkTrace> traces) {
   Directory(dirPath).createSync(recursive: true);
   final entries = <Map<String, dynamic>>[];
   for (int i = 0; i < traces.length; i++) {
-    final contentType = traces[i].replyHeaders["content-type"] ?? "";
-    final extension = contentType.contains("json")
-        ? "json"
-        : contentType.contains("html")
-            ? "html"
-            : contentType.contains("javascript")
-                ? "js"
-                : "bin";
+    final extension = traces[i].fileExtension;
     File("$dirPath/$i.$extension").writeAsBytesSync(traces[i].bodyBytes);
     entries.add({
       "file": "$i.$extension",

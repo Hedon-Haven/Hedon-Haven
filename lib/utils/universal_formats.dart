@@ -57,6 +57,18 @@ class NetworkTrace {
     required this.bodyBytes,
   });
 
+  /// File extension matching the content-type of the response
+  String get fileExtension {
+    final contentType = replyHeaders["content-type"] ?? "";
+    return contentType.contains("json")
+        ? "json"
+        : contentType.contains("html")
+            ? "html"
+            : contentType.contains("javascript")
+                ? "js"
+                : "bin";
+  }
+
   Map<String, dynamic> toJson() => toMap();
 
   Map<String, dynamic> toMap() {
