@@ -156,7 +156,7 @@ class _BugReportsListScreenState extends State<BugReportsListScreen> {
         children: [
           TextFormField(
               initialValue: JsonEncoder.withIndent("    ", displayEncodable)
-                  .convert(report.toMap()),
+                  .convert(report),
               readOnly: true,
               maxLines: null,
               style: TextStyle(
