@@ -503,14 +503,27 @@ class ViewerAppState extends State<ViewerApp> {
           });
       final body = ClipRect(
         child: Stack(children: [
-          ...screenList.asMap().entries.map((entry) => AnimatedSlide(
+          ...screenList.asMap().entries.map((entry) {
+            final selected = entry.key == _selectedIndex;
+            // Hidden screens stay alive (keep their state), but must not react
+            // to taps, focus or screen readers, or keep animating.
+            // TickerMode must be below AnimatedOpacity, or it would freeze the fade
+            return IgnorePointer(
+              ignoring: !selected,
+              child: AnimatedOpacity(
                 duration: const Duration(milliseconds: 200),
                 curve: Curves.easeInOut,
-                offset: entry.key == _selectedIndex
-                    ? Offset.zero
-                    : Offset(entry.key < _selectedIndex ? -1.0 : 1.0, 0),
-                child: entry.value,
-              )),
+                opacity: selected ? 1 : 0,
+                child: ExcludeFocus(
+                  excluding: !selected,
+                  child: ExcludeSemantics(
+                    excluding: !selected,
+                    child: TickerMode(enabled: selected, child: entry.value),
+                  ),
+                ),
+              ),
+            );
+          }),
           if (hoveringWithLink) ...[
             Positioned.fill(
               // Fixes wrong colorScheme being used (wrong context)
