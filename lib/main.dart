@@ -29,6 +29,7 @@ import '/ui/screens/library.dart';
 import '/ui/screens/onboarding/onboarding_welcome.dart';
 import '/ui/screens/settings/settings_main.dart';
 import '/ui/utils/handle_desktop_events.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/utils/update_dialog.dart';
 import '/ui/widgets/alert_dialog.dart';
@@ -464,92 +465,138 @@ class ViewerAppState extends State<ViewerApp> {
   }
 
   Widget buildRealApp() {
-    return Scaffold(
-        bottomNavigationBar: NavigationBar(
-            destinations: <Widget>[
-              NavigationDestination(
-                icon: _selectedIndex == 0
-                    ? const Icon(Icons.home)
-                    : const Icon(Icons.home_outlined),
-                label: "Home",
-              ),
-              // NavigationDestination(
-              //   icon: _selectedIndex == 1
-              //       ? const Icon(Icons.subscriptions)
-              //       : const Icon(Icons.subscriptions_outlined),
-              //   label: "Subscriptions",
-              // ),
-              NavigationDestination(
-                icon: _selectedIndex == 1
-                    ? const Icon(Icons.video_library)
-                    : const Icon(Icons.video_library_outlined),
-                label: "Library",
-              ),
-              NavigationDestination(
-                icon: Badge(
-                  isLabelVisible: showSettingsBadge,
-                  smallSize: 10,
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: _selectedIndex == 2
-                      ? const Icon(Icons.settings)
-                      : const Icon(Icons.settings_outlined),
-                ),
-                label: "Settings",
-              ),
-            ],
-            selectedIndex: _selectedIndex,
-            onDestinationSelected: (index) {
-              setState(() {
-                _selectedIndex = index;
-                // Update navigator path observer root
-                navigatorPathObserver.routeStack
-                  ..clear()
-                  ..add(["home", "library", "settings"][index]);
-              });
-            }),
-        body: ClipRect(
-          child: Stack(children: [
-            ...screenList.asMap().entries.map((entry) => AnimatedSlide(
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeInOut,
-                  offset: entry.key == _selectedIndex
-                      ? Offset.zero
-                      : Offset(entry.key < _selectedIndex ? -1.0 : 1.0, 0),
-                  child: entry.value,
-                )),
-            if (hoveringWithLink) ...[
-              Positioned.fill(
-                // Fixes wrong colorScheme being used (wrong context)
-                child: Builder(
-                    builder: (context) => Container(
-                        color:
-                            Theme.of(context).colorScheme.surfaceContainerHigh,
-                        child: Padding(
-                            padding: EdgeInsets.all(100),
-                            child: Container(
-                                color: Theme.of(context)
-                                    .colorScheme
-                                    .surfaceContainerHighest,
-                                child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.center,
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    spacing: 50,
-                                    children: [
-                                      Text("Drop to open",
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .headlineLarge!
-                                              .copyWith(
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurface)),
-                                      Icon(Icons.open_in_browser, size: 70)
-                                    ]))))),
-              ),
-            ]
-          ]),
-        ));
+    // This State's context is above MaterialApp and has no MediaQuery
+    return Builder(builder: (context) {
+      final size = context.screenSize;
+      final destinations = <({IconData icon, IconData selected, String label})>[
+        (icon: Icons.home_outlined, selected: Icons.home, label: "Home"),
+        // (
+        //   icon: Icons.subscriptions_outlined,
+        //   selected: Icons.subscriptions,
+        //   label: "Subscriptions"
+        // ),
+        (
+          icon: Icons.video_library_outlined,
+          selected: Icons.video_library,
+          label: "Library"
+        ),
+        (
+          icon: Icons.settings_outlined,
+          selected: Icons.settings,
+          label: "Settings"
+        ),
+      ];
+      final icons = [
+        for (final (i, d) in destinations.indexed)
+          Badge(
+              isLabelVisible: d.label == "Settings" && showSettingsBadge,
+              smallSize: 10,
+              alignment: AlignmentDirectional.centerEnd,
+              child: Icon(i == _selectedIndex ? d.selected : d.icon))
+      ];
+      void onSelected(int index) => setState(() {
+            _selectedIndex = index;
+            // Update navigator path observer root
+            navigatorPathObserver.routeStack
+              ..clear()
+              ..add(["home", "library", "settings"][index]);
+          });
+      final body = ClipRect(
+        child: Stack(children: [
+          ...screenList.asMap().entries.map((entry) => AnimatedSlide(
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeInOut,
+                offset: entry.key == _selectedIndex
+                    ? Offset.zero
+                    : Offset(entry.key < _selectedIndex ? -1.0 : 1.0, 0),
+                child: entry.value,
+              )),
+          if (hoveringWithLink) ...[
+            Positioned.fill(
+              // Fixes wrong colorScheme being used (wrong context)
+              child: Builder(
+                  builder: (context) => Container(
+                      color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                      child: Padding(
+                          padding: EdgeInsets.all(100),
+                          child: Container(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .surfaceContainerHighest,
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  spacing: 50,
+                                  children: [
+                                    Text("Drop to open",
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .headlineLarge!
+                                            .copyWith(
+                                                fontWeight: FontWeight.bold,
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .onSurface)),
+                                    Icon(Icons.open_in_browser, size: 70)
+                                  ]))))),
+            ),
+          ]
+        ]),
+      );
+
+      if (size == ScreenSize.compact) {
+        return Scaffold(
+            bottomNavigationBar: NavigationBar(
+                destinations: [
+                  for (final (i, d) in destinations.indexed)
+                    NavigationDestination(icon: icons[i], label: d.label)
+                ],
+                selectedIndex: _selectedIndex,
+                onDestinationSelected: onSelected),
+            body: body);
+      }
+
+      return Scaffold(
+          body: Row(children: [
+        size == ScreenSize.large
+            ? SizedBox(
+                width: 280,
+                // Flat edges instead of the rounded corners of a modal drawer
+                child: DrawerTheme(
+                    data:
+                        DrawerThemeData(shape: const RoundedRectangleBorder()),
+                    child: NavigationDrawer(
+                        backgroundColor:
+                            Theme.of(context).colorScheme.surfaceContainerLow,
+                        elevation: 0,
+                        surfaceTintColor: Colors.transparent,
+                        selectedIndex: _selectedIndex,
+                        onDestinationSelected: onSelected,
+                        children: [
+                          const SizedBox(height: 12),
+                          for (final (i, d) in destinations.indexed)
+                            NavigationDrawerDestination(
+                                icon: icons[i], label: Text(d.label))
+                        ])))
+            :
+            // The color is outside SafeArea, so it also fills the insets
+            Material(
+                color: Theme.of(context).colorScheme.surfaceContainerLow,
+                child: SafeArea(
+                    child: NavigationRail(
+                        backgroundColor: Colors.transparent,
+                        // Centered is easier to reach when holding a foldable/tablet
+                        groupAlignment: 0,
+                        labelType: NavigationRailLabelType.all,
+                        destinations: [
+                          for (final (i, d) in destinations.indexed)
+                            NavigationRailDestination(
+                                icon: icons[i], label: Text(d.label))
+                        ],
+                        selectedIndex: _selectedIndex,
+                        onDestinationSelected: onSelected))),
+        Expanded(child: body),
+      ]));
+    });
   }
 }
