@@ -12,6 +12,7 @@ import '/services/loading_handler.dart';
 import '/ui/screens/bug_report/bug_report.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
 import '/ui/screens/video_list.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/ui/widgets/external_link_warning.dart';
@@ -42,7 +43,6 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
       Future.value(List.filled(12, UniversalVideoPreview.skeleton()));
 
   bool isLoadingResults = true;
-  bool isMobile = true;
   Object? loadingError;
   String? loadErrorStacktrace;
 
@@ -220,7 +220,6 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    isMobile = MediaQuery.of(context).size.width < 600;
     return Scaffold(
         appBar: AppBar(
             scrolledUnderElevation: 0,
@@ -281,7 +280,10 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                                       children: [
                                         if (authorPage?.banner != null) ...[
                                           Skeleton.replace(
-                                              height: isMobile ? 70 : 100,
+                                              height: context.screenSize ==
+                                                      ScreenSize.compact
+                                                  ? 70
+                                                  : 100,
                                               width: double.infinity,
                                               replacement: ClipRRect(
                                                 borderRadius:
@@ -315,7 +317,9 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                                                                   .cover)))))
                                         ],
                                         buildAuthorDetails(),
-                                        if (isMobile) buildAuthorDescription(),
+                                        if (context.screenSize ==
+                                            ScreenSize.compact)
+                                          buildAuthorDescription(),
                                         buildActionButtonsRow(),
                                       ])),
                               FloatingDynamicSliverHeader(
@@ -363,8 +367,8 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
   Widget buildAuthorDetails() {
     return Row(children: [
       Skeleton.replace(
-          height: isMobile ? 100 : 200,
-          width: isMobile ? 100 : 200,
+          height: context.screenSize == ScreenSize.compact ? 100 : 200,
+          width: context.screenSize == ScreenSize.compact ? 100 : 200,
           replacement: ClipRRect(
             borderRadius: BorderRadius.circular(10),
             child: ColoredBox(color: Theme.of(context).colorScheme.surface),
@@ -388,7 +392,7 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                                   color: Theme.of(context)
                                       .colorScheme
                                       .onTertiary))))))),
-      SizedBox(width: isMobile ? 10 : 20),
+      SizedBox(width: context.screenSize == ScreenSize.compact ? 10 : 20),
       Expanded(
           child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -404,7 +408,10 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                             Text(authorPage!.name,
                                 style:
                                     Theme.of(context).textTheme.headlineSmall),
-                            SizedBox(height: isMobile ? 0 : 10),
+                            SizedBox(
+                                height: context.screenSize == ScreenSize.compact
+                                    ? 0
+                                    : 10),
                             Text(
                                 "Subscribers: ${convertNumberIntoHumanReadable(authorPage?.subscribers ?? 0)}",
                                 style: Theme.of(context).textTheme.titleMedium),
@@ -417,8 +424,9 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                                 style: Theme.of(context).textTheme.titleMedium),
                           ])))
             ]),
-            SizedBox(height: isMobile ? 0 : 10),
-            if (!isMobile) buildAuthorDescription()
+            SizedBox(height: context.screenSize == ScreenSize.compact ? 0 : 10),
+            if (context.screenSize != ScreenSize.compact)
+              buildAuthorDescription()
           ]))
     ]);
   }
@@ -507,7 +515,8 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                     ]))),
         closedBuilder: (context, openContainer) => TextButton(
             style: ButtonStyle(
-                padding: WidgetStateProperty.all(isMobile
+                padding: WidgetStateProperty.all(context.screenSize ==
+                        ScreenSize.compact
                     ? EdgeInsets.zero
                     : const EdgeInsets.symmetric(vertical: 15, horizontal: 5)),
                 shape: WidgetStateProperty.all(RoundedRectangleBorder(

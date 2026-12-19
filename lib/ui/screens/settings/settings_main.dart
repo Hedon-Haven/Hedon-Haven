@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '/ui/utils/navigator_path_observer.dart';
+import '/ui/utils/screen_size.dart';
 import '/utils/global_vars.dart';
 import 'settings_about.dart';
 import 'settings_appearance.dart';
@@ -30,8 +31,6 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool showPluginsBadge = false;
-
-  bool get isDesktop => MediaQuery.of(context).size.width >= 600;
 
   // An observer can only be attached to one navigator -> new one for every pane navigator
   var paneObserver =
@@ -113,7 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     // TODO: Keep the open page (scroll position, input, nested routes) when switching between layouts
-    if (!isDesktop) return buildListScaffold();
+    if (context.screenSize == ScreenSize.compact) return buildListScaffold();
 
     // The list has its own app bar, so it lines up with the subpage app bars in the pane
     return Row(children: [
@@ -174,10 +173,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
           smallSize: 12,
           alignment: AlignmentDirectional.centerEnd,
           child: Icon(entry.icon)),
-      selected: isDesktop && selected == entry,
+      selected: context.screenSize != ScreenSize.compact && selected == entry,
       selectedTileColor:
           Theme.of(context).colorScheme.primary.withValues(alpha: 0.1),
-      onTap: () => isDesktop
+      onTap: () => context.screenSize != ScreenSize.compact
           ? setState(() {
               if (entry == selected) return;
               selected = entry;

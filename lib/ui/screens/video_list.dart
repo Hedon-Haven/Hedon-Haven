@@ -16,6 +16,7 @@ import '/ui/screens/author_page.dart';
 import '/ui/screens/bug_report/bug_report.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
 import '/ui/screens/video_screen/video_screen.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/external_link_warning.dart';
 import '/ui/widgets/safe_image.dart';
@@ -121,7 +122,6 @@ class _VideoListState extends State<VideoList> {
   bool isLoadingResults = true;
   bool isLoadingMoreResults = false;
   bool isInternetConnected = true;
-  bool isMobile = true;
 
   Directory? cacheDir;
 
@@ -319,7 +319,6 @@ class _VideoListState extends State<VideoList> {
 
   @override
   Widget build(BuildContext context) {
-    isMobile = MediaQuery.of(context).size.width < 1100;
     // If the list is null -> error
     // If the list is empty -> no results, but no error getting them either
     if ((videoList?.isEmpty ?? true) && !isLoadingResults) {
@@ -400,7 +399,10 @@ class _VideoListState extends State<VideoList> {
             ? EdgeInsets.zero
             : const EdgeInsets.only(right: 10, left: 10),
         sliver: SliverMasonryGrid.count(
-          crossAxisCount: widget.forceSingleColumn || isMobile ? 1 : 2,
+          crossAxisCount:
+              widget.forceSingleColumn || context.screenSize != ScreenSize.large
+                  ? 1
+                  : 2,
           crossAxisSpacing: 15,
           mainAxisSpacing: 15,
           childCount: videoList?.length ?? 0,
