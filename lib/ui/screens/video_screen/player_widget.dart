@@ -389,7 +389,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             onDoubleTapDown: (details) =>
                 _doubleTapPosition = details.localPosition,
             onDoubleTap: () => handleDoubleTap(_videoWidth),
-            onVerticalDragUpdate: context.screenSize == ScreenSize.expanded
+            onVerticalDragUpdate: context.screenSize == ScreenSize.large
                 ? null
                 : (details) {
                     setState(() {
@@ -399,7 +399,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                       );
                     });
                   },
-            onVerticalDragEnd: context.screenSize == ScreenSize.expanded
+            onVerticalDragEnd: context.screenSize == ScreenSize.large
                 ? null
                 : (details) {
                     final triggered = dragOffsetY.abs() >= maxDrag;

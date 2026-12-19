@@ -182,7 +182,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   void openCommentSection() async {
     logger.d("Opening comment section");
-    if (context.screenSize != ScreenSize.expanded) {
+    if (context.screenSize != ScreenSize.large) {
       setState(() => showCommentSection = true);
     }
     if (!loadedCommentsOnce && !isLoadingMetadata) {
@@ -467,13 +467,13 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   void handlePop() async {
     await beforeNavigate();
     if (!mounted) return;
-    if (showReplySection && context.screenSize != ScreenSize.expanded) {
+    if (showReplySection && context.screenSize != ScreenSize.large) {
       setState(() {
         showReplySection = false;
       });
       return;
     }
-    if (showCommentSection && context.screenSize != ScreenSize.expanded) {
+    if (showCommentSection && context.screenSize != ScreenSize.large) {
       setState(() {
         showCommentSection = false;
       });
@@ -509,7 +509,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     // TODO: Add "warning button" when scraping partially fails for entire UVM
-    if (context.screenSize == ScreenSize.expanded) openCommentSection();
+    if (context.screenSize == ScreenSize.large) openCommentSection();
     return Scaffold(
         backgroundColor: isFullScreen
             ? Colors.black
@@ -534,7 +534,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                             ScreenSize.compact ||
                             ScreenSize.medium =>
                               _buildMobileLayout(),
-                            ScreenSize.expanded => _buildDesktopLayout(),
+                            ScreenSize.large => _buildDesktopLayout(),
                           },
                         ),
                   // Overlay a back button
