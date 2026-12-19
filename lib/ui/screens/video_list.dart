@@ -398,11 +398,12 @@ class _VideoListState extends State<VideoList> {
         padding: widget.noListPadding
             ? EdgeInsets.zero
             : const EdgeInsets.only(right: 10, left: 10),
-        sliver: SliverMasonryGrid.count(
-          crossAxisCount:
-              widget.forceSingleColumn || context.screenSize != ScreenSize.large
-                  ? 1
-                  : 2,
+        sliver: SliverMasonryGrid.extent(
+          // dynamic column amount in all modes except mobile
+          maxCrossAxisExtent: widget.forceSingleColumn ||
+                  context.screenSize == ScreenSize.compact
+              ? double.infinity
+              : 500,
           crossAxisSpacing: 15,
           mainAxisSpacing: 15,
           childCount: videoList?.length ?? 0,
