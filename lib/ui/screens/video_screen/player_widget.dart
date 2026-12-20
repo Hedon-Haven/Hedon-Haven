@@ -8,7 +8,6 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '/services/bug_report_manager.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
-import '/ui/utils/screen_size.dart';
 import '/ui/widgets/safe_image.dart';
 import '/utils/exceptions.dart';
 import '/utils/global_vars.dart';
@@ -389,23 +388,19 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             onDoubleTapDown: (details) =>
                 _doubleTapPosition = details.localPosition,
             onDoubleTap: () => handleDoubleTap(_videoWidth),
-            onVerticalDragUpdate: context.screenSize == ScreenSize.large
-                ? null
-                : (details) {
-                    setState(() {
-                      dragOffsetY = (dragOffsetY + details.delta.dy).clamp(
-                        widget.isFullScreen ? 0.0 : -maxDrag,
-                        widget.isFullScreen ? maxDrag : 0.0,
-                      );
-                    });
-                  },
-            onVerticalDragEnd: context.screenSize == ScreenSize.large
-                ? null
-                : (details) {
-                    final triggered = dragOffsetY.abs() >= maxDrag;
-                    setState(() => dragOffsetY = 0.0);
-                    if (triggered) widget.toggleFullScreen.call();
-                  },
+            onVerticalDragUpdate: (details) {
+              setState(() {
+                dragOffsetY = (dragOffsetY + details.delta.dy).clamp(
+                  widget.isFullScreen ? 0.0 : -maxDrag,
+                  widget.isFullScreen ? maxDrag : 0.0,
+                );
+              });
+            },
+            onVerticalDragEnd: (details) {
+              final triggered = dragOffsetY.abs() >= maxDrag;
+              setState(() => dragOffsetY = 0.0);
+              if (triggered) widget.toggleFullScreen.call();
+            },
             child: Center(
                 child: Stack(children: [
               ClipRect(
