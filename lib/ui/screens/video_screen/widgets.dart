@@ -6,6 +6,7 @@ import 'package:skeletonizer/skeletonizer.dart';
 import '/services/database_manager.dart';
 import '/ui/screens/video_list.dart';
 import '/ui/screens/video_screen/video_screen.dart';
+import '/ui/utils/context_menu.dart';
 import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/safe_image.dart';
@@ -812,46 +813,34 @@ Widget buildReplyCommentSection(BuildContext context,
 Widget buildComment(BuildContext context, VideoPlayerScreenState vps,
     UniversalComment comment,
     {bool hideRepliesCounter = false}) {
+  final actions = <ContextMenuAction>[
+    (
+      icon: Icons.copy_all,
+      label: "Copy comment text",
+      onTap: () => vps.copyComment(comment.commentBody)
+    ),
+    (
+      icon: Icons.share,
+      label: "Share link to comment",
+      onTap: () => vps.shareComment(comment)
+    ),
+    (
+      icon: Icons.person,
+      label: "Go to author page",
+      onTap: () => vps.openCommentAuthor(comment)
+    ),
+    (
+      icon: Icons.bug_report,
+      label: "Create bug report",
+      onTap: () => vps.createManualBugReportForComment(comment)
+    ),
+  ];
   return GestureDetector(
-      onLongPress: () {
-        showModalBottomSheet(
-            context: context,
-            builder: (BuildContext context) {
-              return SafeArea(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      ListTile(
-                          leading: const Icon(Icons.copy_all),
-                          title: const Text("Copy comment text"),
-                          onTap: () => vps.copyComment(comment.commentBody)),
-                      ListTile(
-                          leading: const Icon(Icons.share),
-                          title: const Text("Share link to comment"),
-                          onTap: () async => vps.shareComment(comment)),
-                      ListTile(
-                        leading: const Icon(Icons.person),
-                        title: const Text("Go to author page"),
-                        onTap: () =>
-                            vps.openCommentAuthor(comment).then((_) {
-                              if (context.mounted) Navigator.of(context).pop();
-                            }),
-                      ),
-                      ListTile(
-                          leading: const Icon(Icons.bug_report),
-                          title: const Text("Create bug report"),
-                          onTap: () =>
-                              vps
-                                  .createManualBugReportForComment(comment)
-                                  .then((_) {
-                                if (context.mounted) {
-                                  Navigator.of(context).pop();
-                                }
-                              }))
-                    ],
-                  ));
-            });
-      },
+      onLongPressStart: (details) =>
+          showContextMenu(context, details.globalPosition, actions),
+      onSecondaryTapDown: (details) =>
+          showContextMenu(context, details.globalPosition, actions,
+          fromMouse: true),
       child: ListTile(
         dense: true,
         contentPadding: EdgeInsets.zero,
