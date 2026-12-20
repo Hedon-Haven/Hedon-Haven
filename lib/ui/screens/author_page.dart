@@ -269,79 +269,8 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                         child: CustomScrollView(
                             controller: scrollController,
                             slivers: [
-                              FloatingDynamicSliverHeader(
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.surface,
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      spacing: 10,
-                                      children: [
-                                        if (authorPage?.banner != null) ...[
-                                          Skeleton.replace(
-                                              height: context.screenSize ==
-                                                      ScreenSize.compact
-                                                  ? 70
-                                                  : 100,
-                                              width: double.infinity,
-                                              replacement: ClipRRect(
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                child: ColoredBox(
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .surface),
-                                              ),
-                                              child: Container(
-                                                  width: double.infinity,
-                                                  decoration: BoxDecoration(
-                                                    color: Theme.of(context)
-                                                        .colorScheme
-                                                        .surface,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                            10),
-                                                  ),
-                                                  clipBehavior: Clip.antiAlias,
-                                                  child: MouseRegion(
-                                                      cursor: SystemMouseCursors
-                                                          .click,
-                                                      child: GestureDetector(
-                                                          onTap: () =>
-                                                              openBannerInFullscreen(),
-                                                          child: SafeNetworkImage(
-                                                              url: authorPage
-                                                                  ?.banner,
-                                                              fit: BoxFit
-                                                                  .cover)))))
-                                        ],
-                                        buildAuthorDetails(),
-                                        if (context.screenSize ==
-                                            ScreenSize.compact)
-                                          buildAuthorDescription(),
-                                        buildActionButtonsRow(),
-                                      ])),
-                              FloatingDynamicSliverHeader(
-                                  pinned: true,
-                                  floating: false,
-                                  backgroundColor:
-                                      Theme.of(context).colorScheme.surface,
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      mainAxisSize: MainAxisSize.min,
-                                      spacing: 10,
-                                      children: [
-                                        SizedBox(),
-                                        Text(
-                                            "Videos from ${authorPage?.name} on ${authorPage?.plugin?.prettyName}"
-                                            "${authorPage?.videosTotal != null ? " (total: ${authorPage?.videosTotal})" : ""}: ",
-                                            style: Theme.of(context)
-                                                .textTheme
-                                                .titleSmall),
-                                        SizedBox()
-                                      ])),
+                              buildAuthorColumn(),
+                              buildVideoSuggestionsHeader(),
                               VideoList(
                                   videoList: authorVideos,
                                   scrollController: scrollController,
@@ -362,6 +291,50 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                                   noListPadding: true,
                                   hideAuthors: true)
                             ])))));
+  }
+
+  Widget buildAuthorColumn() {
+    return FloatingDynamicSliverHeader(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              if (authorPage?.banner != null) ...[
+                Skeleton.replace(
+                    height: context.screenSize == ScreenSize.compact ? 70 : 100,
+                    width: double.infinity,
+                    replacement: ClipRRect(
+                      borderRadius: BorderRadius.circular(10),
+                      child: ColoredBox(
+                          color: Theme.of(context).colorScheme.surface),
+                    ),
+                    child: Container(
+                        width: double.infinity,
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).colorScheme.surface,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: GestureDetector(
+                                onTap: () => openBannerInFullscreen(),
+                                child: SafeNetworkImage(
+                                    url: authorPage?.banner,
+                                    fit: BoxFit.cover)))))
+              ],
+              buildAuthorDetails(),
+              if (context.screenSize == ScreenSize.compact)
+                buildAuthorDescription(),
+              SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
+                      spacing: 10,
+                      children: buildActionButtons()))
+            ]));
   }
 
   Widget buildAuthorDetails() {
@@ -541,117 +514,124 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                     ]))));
   }
 
-  Widget buildActionButtonsRow() {
-    return SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: Row(
-            mainAxisAlignment: MainAxisAlignment.start,
-            spacing: 10,
-            children: [
-              FutureBuilder<bool?>(
-                  // TODO: Add call to check subscription here
-                  future: Future.value(false), // subscribed
-                  builder: (context, snapshot) {
-                    return ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            foregroundColor:
-                                Theme.of(context).colorScheme.onPrimary,
-                            backgroundColor:
-                                Theme.of(context).colorScheme.primary),
-                        onPressed: isLoadingResults
-                            ? null
-                            : () => showToast("Not yet implemented", context),
-                        child: Row(children: [
-                          Icon(
-                              size: 20,
-                              color: Theme.of(context).colorScheme.onPrimary,
-                              snapshot.data ?? false
-                                  ? Icons.notifications_off_outlined
-                                  : Icons.notification_add),
-                          Text(snapshot.data ?? false
-                              ? " Unsubscribe"
-                              : " Subscribe")
-                        ]));
-                  }),
-              if (authorPage?.externalLinks?.isNotEmpty ?? false) ...[
-                ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      foregroundColor: Theme.of(context).colorScheme.onPrimary,
-                      backgroundColor: Theme.of(context).colorScheme.primary),
-                  onPressed: isLoadingResults ? null : () => buildLinksDialog(),
-                  child: Row(children: [
-                    Icon(
-                        size: 20,
-                        color: Theme.of(context).colorScheme.onPrimary,
-                        Icons.link),
-                    Text("External links")
-                  ]),
-                )
-              ],
-              ElevatedButton(
+  List<Widget> buildActionButtons() {
+    return [
+      FutureBuilder<bool?>(
+          // TODO: Add call to check subscription here
+          future: Future.value(false), // subscribed
+          builder: (context, snapshot) {
+            return ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                    foregroundColor: Theme.of(context).colorScheme.onSecondary,
-                    backgroundColor: Theme.of(context).colorScheme.secondary),
+                    foregroundColor: Theme.of(context).colorScheme.onPrimary,
+                    backgroundColor: Theme.of(context).colorScheme.primary),
                 onPressed: isLoadingResults
                     ? null
-                    : () async {
-                        // Windows and linux don't have share implementations
-                        // -> Copy to clipboard and show warning instead
-                        if (Platform.isWindows || Platform.isLinux) {
-                          Clipboard.setData(ClipboardData(
-                              text: (await authorPage!.plugin!
-                                      .getAuthorUriFromID(authorPage!.iD))
-                                  .toString()));
-                          showToast(
-                              "Share not available on "
-                              "${Platform.isWindows ? "Windows" : "Linux"}. "
-                              "Copied link to clipboard instead",
-                              context);
-                        }
-                        SharePlus.instance.share(ShareParams(
-                            uri: await authorPage!.plugin!
-                                .getAuthorUriFromID(authorPage!.iD)));
-                      },
+                    : () => showToast("Not yet implemented", context),
                 child: Row(children: [
                   Icon(
                       size: 20,
-                      color: Theme.of(context).colorScheme.onSecondary,
-                      Icons.share),
-                  Text(" Share")
-                ]),
-              ),
-              ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      foregroundColor:
-                          Theme.of(context).colorScheme.onSecondary,
-                      backgroundColor: Theme.of(context).colorScheme.secondary),
-                  onPressed: isLoadingResults
-                      ? null
-                      : () async => openExternalLinkWithWarningDialog(
-                          context,
-                          (await authorPage!.plugin!
-                              .getAuthorUriFromID(authorPage!.iD))!),
-                  child: Row(children: [
-                    Icon(
-                        size: 20,
-                        color: Theme.of(context).colorScheme.onSecondary,
-                        Icons.open_in_new),
-                    Text(" Open in browser")
-                  ])),
-              ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      foregroundColor:
-                          Theme.of(context).colorScheme.onSecondary,
-                      backgroundColor: Theme.of(context).colorScheme.secondary),
-                  onPressed:
-                      isLoadingResults ? null : () => createManualBugReport(),
-                  child: Row(children: [
-                    Icon(
-                        size: 20,
-                        color: Theme.of(context).colorScheme.onSecondary,
-                        Icons.bug_report),
-                    Text(" Report bug")
-                  ]))
+                      color: Theme.of(context).colorScheme.onPrimary,
+                      snapshot.data ?? false
+                          ? Icons.notifications_off_outlined
+                          : Icons.notification_add),
+                  Text(snapshot.data ?? false ? " Unsubscribe" : " Subscribe")
+                ]));
+          }),
+      if (authorPage?.externalLinks?.isNotEmpty ?? false) ...[
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onPrimary,
+              backgroundColor: Theme.of(context).colorScheme.primary),
+          onPressed: isLoadingResults ? null : () => buildLinksDialog(),
+          child: Row(children: [
+            Icon(
+                size: 20,
+                color: Theme.of(context).colorScheme.onPrimary,
+                Icons.link),
+            Text("External links")
+          ]),
+        )
+      ],
+      ElevatedButton(
+        style: ElevatedButton.styleFrom(
+            foregroundColor: Theme.of(context).colorScheme.onSecondary,
+            backgroundColor: Theme.of(context).colorScheme.secondary),
+        onPressed: isLoadingResults
+            ? null
+            : () async {
+                // Windows and linux don't have share implementations
+                // -> Copy to clipboard and show warning instead
+                if (Platform.isWindows || Platform.isLinux) {
+                  Clipboard.setData(ClipboardData(
+                      text: (await authorPage!.plugin!
+                              .getAuthorUriFromID(authorPage!.iD))
+                          .toString()));
+                  showToast(
+                      "Share not available on "
+                      "${Platform.isWindows ? "Windows" : "Linux"}. "
+                      "Copied link to clipboard instead",
+                      context);
+                }
+                SharePlus.instance.share(ShareParams(
+                    uri: await authorPage!.plugin!
+                        .getAuthorUriFromID(authorPage!.iD)));
+              },
+        child: Row(children: [
+          Icon(
+              size: 20,
+              color: Theme.of(context).colorScheme.onSecondary,
+              Icons.share),
+          Text(" Share")
+        ]),
+      ),
+      ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSecondary,
+              backgroundColor: Theme.of(context).colorScheme.secondary),
+          onPressed: isLoadingResults
+              ? null
+              : () async => openExternalLinkWithWarningDialog(
+                  context,
+                  (await authorPage!.plugin!
+                      .getAuthorUriFromID(authorPage!.iD))!),
+          child: Row(children: [
+            Icon(
+                size: 20,
+                color: Theme.of(context).colorScheme.onSecondary,
+                Icons.open_in_new),
+            Text(" Open in browser")
+          ])),
+      ElevatedButton(
+          style: ElevatedButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.onSecondary,
+              backgroundColor: Theme.of(context).colorScheme.secondary),
+          onPressed: isLoadingResults ? null : () => createManualBugReport(),
+          child: Row(children: [
+            Icon(
+                size: 20,
+                color: Theme.of(context).colorScheme.onSecondary,
+                Icons.bug_report),
+            Text(" Report bug")
+          ]))
+    ];
+  }
+
+  Widget buildVideoSuggestionsHeader() {
+    return FloatingDynamicSliverHeader(
+        pinned: true,
+        floating: false,
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            spacing: 10,
+            children: [
+              SizedBox(),
+              Text(
+                  "Videos from ${authorPage?.name} on ${authorPage?.plugin?.prettyName}"
+                  "${authorPage?.videosTotal != null ? " (total: ${authorPage?.videosTotal})" : ""}: ",
+                  style: Theme.of(context).textTheme.titleSmall),
+              SizedBox()
             ]));
   }
 }
