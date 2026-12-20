@@ -182,7 +182,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   void openCommentSection() async {
     logger.d("Opening comment section");
-    if (context.screenSize != ScreenSize.large) {
+    if (context.screenSize == ScreenSize.compact) {
       setState(() => showCommentSection = true);
     }
     if (!loadedCommentsOnce && !isLoadingMetadata) {
@@ -469,13 +469,13 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   void handlePop() async {
     await beforeNavigate();
     if (!mounted) return;
-    if (showReplySection && context.screenSize != ScreenSize.large) {
+    if (showReplySection && context.screenSize == ScreenSize.compact) {
       setState(() {
         showReplySection = false;
       });
       return;
     }
-    if (showCommentSection && context.screenSize != ScreenSize.large) {
+    if (showCommentSection && context.screenSize == ScreenSize.compact) {
       setState(() {
         showCommentSection = false;
       });
@@ -511,7 +511,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   @override
   Widget build(BuildContext context) {
     // TODO: Add "warning button" when scraping partially fails for entire UVM
-    if (context.screenSize == ScreenSize.large) openCommentSection();
+    if (context.screenSize != ScreenSize.compact) openCommentSection();
     return Scaffold(
         backgroundColor: isFullScreen
             ? Colors.black
@@ -532,10 +532,8 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                       : Skeletonizer(
                           enabled: isLoadingMetadata,
                           child: switch (context.screenSize) {
-                            // There is no medium layout yet
-                            ScreenSize.compact ||
-                            ScreenSize.medium =>
-                              _buildMobileLayout(),
+                            ScreenSize.compact => _buildMobileLayout(),
+                            ScreenSize.medium => _buildMediumLayout(),
                             ScreenSize.large => _buildDesktopLayout(),
                           },
                         ),
@@ -618,6 +616,65 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
           ),
       ],
     );
+  }
+
+  /// Player, details and comments on the left, related videos on the right
+  Widget _buildMediumLayout() {
+    final player = Skeleton.shade(
+      child: isLoadingMetadata
+          ? Container(color: Colors.black)
+          : VideoPlayerWidget(
+              key: videoPlayerWidgetKey,
+              videoMetadata: videoMetadata,
+              progressThumbnails: progressThumbnails,
+              toggleFullScreen: toggleFullScreen,
+              isFullScreen: isFullScreen,
+            ),
+    );
+    if (isFullScreen) return SizedBox.expand(child: player);
+    return LayoutBuilder(
+        builder: (context, constraints) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  // The comments have their natural height, so the pane is the only scroll
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        AspectRatio(aspectRatio: 16 / 9, child: player),
+                        Padding(
+                          padding: const EdgeInsets.all(10),
+                          child: Column(
+                            spacing: 5,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              buildTitleWidget(context, this),
+                              buildMetadataSection(context, this),
+                              if (descriptionExpanded)
+                                buildActorsList(context, this),
+                              buildAuthorWidget(context, this),
+                              buildActionButtonsRow(context, this),
+                              buildCommentSection(context, this),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                // 40% of the width, but no wider than 450 logical px
+                SizedBox(
+                  width: (constraints.maxWidth * 0.4).clamp(0, 450).toDouble(),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: CustomScrollView(
+                      controller: screenScrollController,
+                      slivers: buildVideoSuggestions(context, this),
+                    ),
+                  ),
+                ),
+              ],
+            ));
   }
 
   Widget _buildDesktopLayout() {

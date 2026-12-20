@@ -267,7 +267,7 @@ Widget buildAuthorWidget(BuildContext context, VideoPlayerScreenState vps) {
                   onPressed: () => openContainer(),
                   child: Row(
                       mainAxisSize:
-                      context.screenSize != ScreenSize.large ? MainAxisSize
+                      context.screenSize == ScreenSize.compact ? MainAxisSize
                           .max : MainAxisSize.min,
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
@@ -304,7 +304,7 @@ Widget buildAuthorWidget(BuildContext context, VideoPlayerScreenState vps) {
                         ),
                         SizedBox(width: 10),
                         Flexible(
-                          fit: context.screenSize != ScreenSize.large
+                          fit: context.screenSize == ScreenSize.compact
                               ? FlexFit.tight
                               : FlexFit.loose,
                           child: Column(
@@ -517,10 +517,16 @@ Widget buildCommentSection(BuildContext context, VideoPlayerScreenState vps) {
       break;
     }
   }
+  // Medium: natural height inside the scrolling pane, replies replace the list
+  if (context.screenSize == ScreenSize.medium) {
+    return vps.showReplySection
+        ? buildReplyCommentSection(context, vps, replyTopLevelComment)
+        : buildTopLevelCommentSection(context, vps);
+  }
   return Stack(children: [
     // Don't render comment section if not currently displayed
     // otherwise it renders in weird places
-    if (vps.showCommentSection || context.screenSize == ScreenSize.large)
+    if (vps.showCommentSection || context.screenSize != ScreenSize.compact)
       Positioned.fill(child: buildTopLevelCommentSection(context, vps)),
     if (vps.showReplySection)
       Positioned.fill(
@@ -541,7 +547,7 @@ Widget buildTopLevelCommentSection(BuildContext context,
     VideoPlayerScreenState vps) {
   return Container(
       decoration: BoxDecoration(
-        color: context.screenSize != ScreenSize.large
+        color: context.screenSize == ScreenSize.compact
             ? Theme
             .of(context)
             .colorScheme
@@ -552,14 +558,14 @@ Widget buildTopLevelCommentSection(BuildContext context,
             .surface,
         // Set the background color of the container
         borderRadius: BorderRadius.circular(
-            context.screenSize != ScreenSize.large
+            context.screenSize == ScreenSize.compact
                 ? 25
                 : 0), // Set the border radius
       ),
       // build as many widgets as there are in the list
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
-            padding: context.screenSize != ScreenSize.large
+            padding: context.screenSize == ScreenSize.compact
                 ? const EdgeInsets.only(left: 20, right: 10, top: 10, bottom: 5)
                 : EdgeInsets.zero,
             child: Row(children: [
@@ -597,7 +603,7 @@ Widget buildTopLevelCommentSection(BuildContext context,
                           .of(context)
                           .colorScheme
                           .onSurfaceVariant)),
-              if (context.screenSize != ScreenSize.large)
+              if (context.screenSize == ScreenSize.compact)
                 IconButton(
                     onPressed: () => vps.closeCommentSection(),
                     icon: Icon(Icons.close,
@@ -613,7 +619,11 @@ Widget buildTopLevelCommentSection(BuildContext context,
                 .colorScheme
                 .onSurfaceVariant,
             thickness: 1),
-        Expanded(
+        Flexible(
+          // Medium: natural height, since the parent has no bounded height
+            fit: context.screenSize == ScreenSize.medium
+                ? FlexFit.loose
+                : FlexFit.tight,
             child: Skeletonizer(
                 enabled: vps.isLoadingComments,
                 child: vps.comments?.isEmpty ?? true
@@ -656,8 +666,13 @@ Widget buildTopLevelCommentSection(BuildContext context,
                   ]
                 ])
                     : ListView.builder(
-                  controller: vps.commentsScrollController,
-                  physics: AlwaysScrollableScrollPhysics(),
+                  controller: context.screenSize == ScreenSize.medium
+                      ? null
+                      : vps.commentsScrollController,
+                  shrinkWrap: context.screenSize == ScreenSize.medium,
+                  physics: context.screenSize == ScreenSize.medium
+                      ? NeverScrollableScrollPhysics()
+                      : AlwaysScrollableScrollPhysics(),
                   itemCount: vps.comments!.length +
                       (vps.isLoadingMoreComments ? 1 : 0),
                   itemBuilder: (context, index) {
@@ -674,7 +689,7 @@ Widget buildTopLevelCommentSection(BuildContext context,
                         : Padding(
                         padding: EdgeInsets.only(
                             top: 10,
-                            left: context.screenSize != ScreenSize.large
+                            left: context.screenSize == ScreenSize.compact
                                 ? 15
                                 : 5),
                         child: buildComment(
@@ -691,7 +706,7 @@ Widget buildReplyCommentSection(BuildContext context,
       ? Center(child: const Text("topLevelComment is null? Report this!"))
       : Container(
       decoration: BoxDecoration(
-        color: context.screenSize != ScreenSize.large
+        color: context.screenSize == ScreenSize.compact
             ? Theme
             .of(context)
             .colorScheme
@@ -701,12 +716,12 @@ Widget buildReplyCommentSection(BuildContext context,
             .colorScheme
             .surface,
         borderRadius: BorderRadius.circular(
-            context.screenSize != ScreenSize.large ? 25 : 0),
+            context.screenSize == ScreenSize.compact ? 25 : 0),
       ),
       // build as many widgets as there are in the list
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Padding(
-            padding: context.screenSize != ScreenSize.large
+            padding: context.screenSize == ScreenSize.compact
                 ? const EdgeInsets.only(
                 left: 5, right: 10, top: 10, bottom: 5)
                 : EdgeInsets.zero,
@@ -734,7 +749,7 @@ Widget buildReplyCommentSection(BuildContext context,
                           .colorScheme
                           .onSurfaceVariant,
                       fontWeight: FontWeight.w500)),
-              if (context.screenSize != ScreenSize.large) ...[
+              if (context.screenSize == ScreenSize.compact) ...[
                 const Spacer(),
                 IconButton(
                     onPressed: () => vps.closeCommentSection(),
@@ -753,7 +768,10 @@ Widget buildReplyCommentSection(BuildContext context,
                 .colorScheme
                 .onSurfaceVariant,
             thickness: 1),
-        Expanded(
+        Flexible(
+            fit: context.screenSize == ScreenSize.medium
+                ? FlexFit.loose
+                : FlexFit.tight,
             child: topLevelComment.replyComments?.isEmpty ?? true
                 ? Center(
               child: Text("No reply comments? Report this!",
@@ -769,13 +787,16 @@ Widget buildReplyCommentSection(BuildContext context,
                   textAlign: TextAlign.center),
             )
                 : ListView.builder(
-              physics: AlwaysScrollableScrollPhysics(),
+              shrinkWrap: context.screenSize == ScreenSize.medium,
+              physics: context.screenSize == ScreenSize.medium
+                  ? NeverScrollableScrollPhysics()
+                  : AlwaysScrollableScrollPhysics(),
               itemCount: topLevelComment.replyComments!.length + 1,
               itemBuilder: (context, index) {
                 return Container(
                     decoration: BoxDecoration(
                         color: index == 0
-                            ? context.screenSize != ScreenSize.large
+                            ? context.screenSize == ScreenSize.compact
                             ? Theme
                             .of(context)
                             .colorScheme
@@ -786,14 +807,14 @@ Widget buildReplyCommentSection(BuildContext context,
                             .surfaceVariant
                             : Colors.transparent,
                         borderRadius: BorderRadius.circular(
-                            context.screenSize != ScreenSize.large
+                            context.screenSize == ScreenSize.compact
                                 ? 0
                                 : 25)),
                     child: Padding(
                       // only insert some space at the top for the first ListTile
                         padding: EdgeInsets.only(
                             top: 10,
-                            left: context.screenSize != ScreenSize.large
+                            left: context.screenSize == ScreenSize.compact
                                 ? 15
                                 : 5),
                         child: index == 0
@@ -815,24 +836,24 @@ Widget buildComment(BuildContext context, VideoPlayerScreenState vps,
     {bool hideRepliesCounter = false}) {
   final actions = <ContextMenuAction>[
     (
-      icon: Icons.copy_all,
-      label: "Copy comment text",
-      onTap: () => vps.copyComment(comment.commentBody)
+    icon: Icons.copy_all,
+    label: "Copy comment text",
+    onTap: () => vps.copyComment(comment.commentBody)
     ),
     (
-      icon: Icons.share,
-      label: "Share link to comment",
-      onTap: () => vps.shareComment(comment)
+    icon: Icons.share,
+    label: "Share link to comment",
+    onTap: () => vps.shareComment(comment)
     ),
     (
-      icon: Icons.person,
-      label: "Go to author page",
-      onTap: () => vps.openCommentAuthor(comment)
+    icon: Icons.person,
+    label: "Go to author page",
+    onTap: () => vps.openCommentAuthor(comment)
     ),
     (
-      icon: Icons.bug_report,
-      label: "Create bug report",
-      onTap: () => vps.createManualBugReportForComment(comment)
+    icon: Icons.bug_report,
+    label: "Create bug report",
+    onTap: () => vps.createManualBugReportForComment(comment)
     ),
   ];
   return GestureDetector(
@@ -840,7 +861,7 @@ Widget buildComment(BuildContext context, VideoPlayerScreenState vps,
           showContextMenu(context, details.globalPosition, actions),
       onSecondaryTapDown: (details) =>
           showContextMenu(context, details.globalPosition, actions,
-          fromMouse: true),
+              fromMouse: true),
       child: ListTile(
         dense: true,
         contentPadding: EdgeInsets.zero,
@@ -1004,7 +1025,7 @@ List<Widget> buildVideoSuggestions(BuildContext context,
               Text(
                   "Related videos from ${vps.videoMetadata.plugin?.prettyName ??
                       ""}:",
-                  style: context.screenSize != ScreenSize.large
+                  style: context.screenSize == ScreenSize.compact
                       ? Theme
                       .of(context)
                       .textTheme
