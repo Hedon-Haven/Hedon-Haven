@@ -469,7 +469,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   void handlePop() async {
     await beforeNavigate();
     if (!mounted) return;
-    if (showReplySection && context.screenSize == ScreenSize.compact) {
+    if (showReplySection) {
       setState(() {
         showReplySection = false;
       });
@@ -522,8 +522,10 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
             left: !isFullScreen,
             right: !isFullScreen,
             child: PopScope(
-                canPop:
-                    !isFullScreen && !showCommentSection && !showReplySection,
+                canPop: !isFullScreen &&
+                    !showReplySection &&
+                    !(showCommentSection &&
+                        context.screenSize == ScreenSize.compact),
                 onPopInvokedWithResult: (_, __) => handlePop(),
                 // Use a stack to add a back button overlay (see below)
                 child: Stack(children: [
