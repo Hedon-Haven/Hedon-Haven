@@ -517,8 +517,8 @@ Widget buildCommentSection(BuildContext context, VideoPlayerScreenState vps) {
       break;
     }
   }
-  // Medium: natural height inside the scrolling pane, replies replace the list
-  if (context.screenSize == ScreenSize.medium) {
+  // Non-compact: natural height inside the scrolling pane, replies replace the list
+  if (context.screenSize != ScreenSize.compact) {
     return vps.showReplySection
         ? buildReplyCommentSection(context, vps, replyTopLevelComment)
         : buildTopLevelCommentSection(context, vps);
@@ -526,7 +526,7 @@ Widget buildCommentSection(BuildContext context, VideoPlayerScreenState vps) {
   return Stack(children: [
     // Don't render comment section if not currently displayed
     // otherwise it renders in weird places
-    if (vps.showCommentSection || context.screenSize != ScreenSize.compact)
+    if (vps.showCommentSection)
       Positioned.fill(child: buildTopLevelCommentSection(context, vps)),
     if (vps.showReplySection)
       Positioned.fill(
@@ -620,8 +620,8 @@ Widget buildTopLevelCommentSection(BuildContext context,
                 .onSurfaceVariant,
             thickness: 1),
         Flexible(
-          // Medium: natural height, since the parent has no bounded height
-            fit: context.screenSize == ScreenSize.medium
+          // Non-compact: natural height, since the parent has no bounded height
+            fit: context.screenSize != ScreenSize.compact
                 ? FlexFit.loose
                 : FlexFit.tight,
             child: Skeletonizer(
@@ -666,11 +666,11 @@ Widget buildTopLevelCommentSection(BuildContext context,
                   ]
                 ])
                     : ListView.builder(
-                  controller: context.screenSize == ScreenSize.medium
+                  controller: context.screenSize != ScreenSize.compact
                       ? null
                       : vps.commentsScrollController,
-                  shrinkWrap: context.screenSize == ScreenSize.medium,
-                  physics: context.screenSize == ScreenSize.medium
+                  shrinkWrap: context.screenSize != ScreenSize.compact,
+                  physics: context.screenSize != ScreenSize.compact
                       ? NeverScrollableScrollPhysics()
                       : AlwaysScrollableScrollPhysics(),
                   itemCount: vps.comments!.length +
@@ -769,7 +769,7 @@ Widget buildReplyCommentSection(BuildContext context,
                 .onSurfaceVariant,
             thickness: 1),
         Flexible(
-            fit: context.screenSize == ScreenSize.medium
+            fit: context.screenSize != ScreenSize.compact
                 ? FlexFit.loose
                 : FlexFit.tight,
             child: topLevelComment.replyComments?.isEmpty ?? true
@@ -787,8 +787,8 @@ Widget buildReplyCommentSection(BuildContext context,
                   textAlign: TextAlign.center),
             )
                 : ListView.builder(
-              shrinkWrap: context.screenSize == ScreenSize.medium,
-              physics: context.screenSize == ScreenSize.medium
+              shrinkWrap: context.screenSize != ScreenSize.compact,
+              physics: context.screenSize != ScreenSize.compact
                   ? NeverScrollableScrollPhysics()
                   : AlwaysScrollableScrollPhysics(),
               itemCount: topLevelComment.replyComments!.length + 1,

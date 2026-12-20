@@ -708,13 +708,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                                       buildMetadataSection(context, this),
                                     ]),
                                 buildActionButtonsRow(context, this),
-                                NotificationListener<ScrollNotification>(
-                                  onNotification: (_) => true,
-                                  child: SizedBox(
-                                      height: 1200,
-                                      child:
-                                          buildCommentSection(context, this)),
-                                ),
+                                buildCommentSection(context, this),
                               ],
                             ),
                           ),
