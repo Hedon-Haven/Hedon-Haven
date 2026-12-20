@@ -679,56 +679,49 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
     return SizedBox.expand(
       child: SingleChildScrollView(
         controller: screenScrollController,
-        child: LayoutBuilder(
-            builder: (context, constraints) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        children: [
-                          AspectRatio(
-                              aspectRatio: 16 / 9, child: _buildPlayer()),
-                          Padding(
-                            padding: const EdgeInsets.all(10),
-                            child: Column(
-                              spacing: 10,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                buildTitleWidget(context, this),
-                                if (descriptionExpanded)
-                                  buildActorsList(context, this),
-                                Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Expanded(
-                                          child:
-                                              buildAuthorWidget(context, this)),
-                                      SizedBox(width: 20),
-                                      buildMetadataSection(context, this),
-                                    ]),
-                                buildActionButtonsRow(context, this),
-                                buildCommentSection(context, this),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              flex: 2,
+              child: Column(
+                children: [
+                  AspectRatio(aspectRatio: 16 / 9, child: _buildPlayer()),
+                  Padding(
+                    padding: const EdgeInsets.all(10),
+                    child: Column(
+                      spacing: 10,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        buildTitleWidget(context, this),
+                        if (descriptionExpanded) buildActorsList(context, this),
+                        Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Expanded(child: buildAuthorWidget(context, this)),
+                              SizedBox(width: 20),
+                              buildMetadataSection(context, this),
+                            ]),
+                        buildActionButtonsRow(context, this),
+                        buildCommentSection(context, this),
+                      ],
                     ),
-                    SizedBox(width: 10),
-                    // A third of the width, but no wider than 450 logical px
-                    SizedBox(
-                      width:
-                          (constraints.maxWidth / 3).clamp(0, 450).toDouble(),
-                      child: CustomScrollView(
-                        physics: NeverScrollableScrollPhysics(),
-                        shrinkWrap: true,
-                        slivers: buildVideoSuggestions(context, this),
-                      ),
-                    ),
-                    SizedBox(width: 10)
-                  ],
-                )),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 10),
+            Expanded(
+              flex: 1,
+              child: CustomScrollView(
+                physics: NeverScrollableScrollPhysics(),
+                shrinkWrap: true,
+                slivers: buildVideoSuggestions(context, this),
+              ),
+            ),
+            SizedBox(width: 10)
+          ],
+        ),
       ),
     );
   }
