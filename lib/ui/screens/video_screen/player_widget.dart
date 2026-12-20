@@ -381,6 +381,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             controller.pause();
           }
         },
+        // FIXME: Gesture works a bit inconsistently sometimes. Might need some velocity tweaks
         child: GestureDetector(
             // pass taps to elements below
             behavior: HitTestBehavior.translucent,
