@@ -550,6 +550,22 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                 ]))));
   }
 
+  Widget _buildPlayer() {
+    return SizedBox.expand(
+      child: Skeleton.shade(
+        child: isLoadingMetadata
+            ? Container(color: Colors.black)
+            : VideoPlayerWidget(
+                key: videoPlayerWidgetKey,
+                videoMetadata: videoMetadata,
+                progressThumbnails: progressThumbnails,
+                toggleFullScreen: toggleFullScreen,
+                isFullScreen: isFullScreen,
+              ),
+      ),
+    );
+  }
+
   Widget _buildMobileLayout() {
     return Column(
       children: [
@@ -559,17 +575,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
             height: isFullScreen
                 ? MediaQuery.of(context).size.height
                 : constraints.maxWidth * 9 / 16,
-            child: Skeleton.shade(
-              child: isLoadingMetadata
-                  ? Container(color: Colors.black)
-                  : VideoPlayerWidget(
-                      key: videoPlayerWidgetKey,
-                      videoMetadata: videoMetadata,
-                      progressThumbnails: progressThumbnails,
-                      toggleFullScreen: toggleFullScreen,
-                      isFullScreen: isFullScreen,
-                    ),
-            ),
+            child: _buildPlayer(),
           ),
         ),
         if (!isFullScreen)
@@ -620,18 +626,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
 
   /// Player, details and comments on the left, related videos on the right
   Widget _buildMediumLayout() {
-    final player = Skeleton.shade(
-      child: isLoadingMetadata
-          ? Container(color: Colors.black)
-          : VideoPlayerWidget(
-              key: videoPlayerWidgetKey,
-              videoMetadata: videoMetadata,
-              progressThumbnails: progressThumbnails,
-              toggleFullScreen: toggleFullScreen,
-              isFullScreen: isFullScreen,
-            ),
-    );
-    if (isFullScreen) return SizedBox.expand(child: player);
+    if (isFullScreen) return _buildPlayer();
     return LayoutBuilder(
         builder: (context, constraints) => Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -641,7 +636,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        AspectRatio(aspectRatio: 16 / 9, child: player),
+                        AspectRatio(aspectRatio: 16 / 9, child: _buildPlayer()),
                         Padding(
                           padding: const EdgeInsets.all(10),
                           child: Column(
@@ -678,18 +673,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
   }
 
   Widget _buildDesktopLayout() {
-    final player = Skeleton.shade(
-      child: isLoadingMetadata
-          ? Container(color: Colors.black)
-          : VideoPlayerWidget(
-              key: videoPlayerWidgetKey,
-              videoMetadata: videoMetadata,
-              progressThumbnails: progressThumbnails,
-              toggleFullScreen: toggleFullScreen,
-              isFullScreen: isFullScreen,
-            ),
-    );
-    if (isFullScreen) return SizedBox.expand(child: player);
+    if (isFullScreen) return _buildPlayer();
     return SizedBox.expand(
       child: SingleChildScrollView(
         controller: screenScrollController,
@@ -700,7 +684,8 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                     Expanded(
                       child: Column(
                         children: [
-                          AspectRatio(aspectRatio: 16 / 9, child: player),
+                          AspectRatio(
+                              aspectRatio: 16 / 9, child: _buildPlayer()),
                           Padding(
                             padding: const EdgeInsets.all(10),
                             child: Column(
