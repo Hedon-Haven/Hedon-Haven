@@ -769,6 +769,7 @@ class _VideoListState extends State<VideoList> {
                     "${Platform.isWindows ? "Windows" : "Linux"}. "
                     "Copied link to clipboard instead",
                     context);
+                return;
               }
               Share.shareUri(
                   (await video.plugin!.getVideoUriFromID(video.iD))!);

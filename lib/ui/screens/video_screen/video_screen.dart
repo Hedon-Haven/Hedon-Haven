@@ -265,6 +265,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
           "${Platform.isWindows ? "Windows" : "Linux"}. "
           "Copied link to clipboard instead",
           context);
+      return;
     }
     SharePlus.instance.share(ShareParams(
         uri: await videoMetadata.plugin!.getVideoUriFromID(videoMetadata.iD)));
@@ -324,6 +325,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
           "${Platform.isWindows ? "Windows" : "Linux"}. "
           "Copied link to clipboard instead",
           context);
+      return;
     }
 
     SharePlus.instance.share(ShareParams(uri: commentUri));
