@@ -296,45 +296,68 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
   Widget buildAuthorColumn() {
     return FloatingDynamicSliverHeader(
         backgroundColor: Theme.of(context).colorScheme.surface,
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            spacing: 10,
-            children: [
-              if (authorPage?.banner != null) ...[
-                Skeleton.replace(
-                    height: context.screenSize == ScreenSize.compact ? 70 : 100,
-                    width: double.infinity,
-                    replacement: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: ColoredBox(
-                          color: Theme.of(context).colorScheme.surface),
-                    ),
-                    child: Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.surface,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        clipBehavior: Clip.antiAlias,
-                        child: MouseRegion(
-                            cursor: SystemMouseCursors.click,
-                            child: GestureDetector(
-                                onTap: () => openBannerInFullscreen(),
-                                child: SafeNetworkImage(
-                                    url: authorPage?.banner,
-                                    fit: BoxFit.cover)))))
-              ],
-              buildAuthorDetails(),
-              if (context.screenSize == ScreenSize.compact)
-                buildAuthorDescription(),
-              SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      spacing: 10,
-                      children: buildActionButtons()))
-            ]));
+        // Large: centered with a max width
+        child: Center(
+            child: ConstrainedBox(
+                constraints: BoxConstraints(
+                    maxWidth: context.screenSize == ScreenSize.large
+                        ? 1000
+                        : double.infinity),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 10,
+                    children: [
+                      if (authorPage?.banner != null) ...[
+                        Skeleton.replace(
+                            // Skeleton.replace always forces its size on the child.
+                            // Only while loading, so the banner keeps its ratio
+                            height: !isLoadingResults
+                                ? null
+                                : context.screenSize == ScreenSize.compact
+                                    ? 70
+                                    : 100,
+                            width: double.infinity,
+                            replacement: ClipRRect(
+                              borderRadius: BorderRadius.circular(10),
+                              child: ColoredBox(
+                                  color: Theme.of(context).colorScheme.surface),
+                            ),
+                            // Loose width and a max height: a tall banner shrinks
+                            // with its ratio kept, no crop and no stretch
+                            child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: ConstrainedBox(
+                                    constraints:
+                                        const BoxConstraints(maxHeight: 200),
+                                    child: Container(
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surface,
+                                          borderRadius:
+                                              BorderRadius.circular(10),
+                                        ),
+                                        clipBehavior: Clip.antiAlias,
+                                        child: MouseRegion(
+                                            cursor: SystemMouseCursors.click,
+                                            child: GestureDetector(
+                                                onTap: () =>
+                                                    openBannerInFullscreen(),
+                                                child: SafeNetworkImage(
+                                                    url: authorPage?.banner,
+                                                    fit: BoxFit.contain)))))))
+                      ],
+                      buildAuthorDetails(),
+                      if (context.screenSize == ScreenSize.compact)
+                        buildAuthorDescription(),
+                      SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              spacing: 10,
+                              children: buildActionButtons()))
+                    ]))));
   }
 
   Widget buildAuthorDetails() {
