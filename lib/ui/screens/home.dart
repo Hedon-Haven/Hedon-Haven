@@ -46,26 +46,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
     banner = getBanner(context);
 
-    // Listen for changes to appearance_homepage_enabled setting
-    reloadVideoListEvent.stream.listen((_) {
-      sharedStorage.getBool("appearance_homepage_enabled").then((value) {
-        if (value!) {
-          loadingHandler =
-              LoadingHandler(navPath: navigatorPathObserver.currentPath);
-          videoResults = loadingHandler.getHomePages(null).whenComplete(() {
-            logger.d("ResultsIssues Map: ${loadingHandler.resultsBugReports}");
-            setState(() {});
-          });
-        } else {
-          videoResults = Future.value([]);
-        }
-        setState(() => isLoading = false);
-      });
-      PluginManager.getProviders(ProviderType.homepage).then((value) {
-        if (value.isEmpty) {
-          setState(() => noPluginsEnabled = true);
-        }
-      });
+    // Listen for changes to the plugins list and the homepage setting
+    reloadVideoListEvent.stream.listen((_) async {
+      final noPlugins =
+          (await PluginManager.getProviders(ProviderType.homepage)).isEmpty;
+      if (!mounted) return;
+      // Also rebuilds when the homepage got disabled
+      setState(() => noPluginsEnabled = noPlugins);
+      await refreshHomeScreen();
     });
 
     if (widget.provider != null && widget.pageCount != null) {
@@ -198,8 +186,6 @@ class _HomeScreenState extends State<HomeScreen> {
                                 key: videoListKey,
                                 videoList: videoResults,
                                 scrollController: ScrollController(),
-                                reloadInitialResults: () =>
-                                    loadingHandler.getHomePages(null),
                                 loadMoreResults: loadMoreResults,
                                 noResultsMessage:
                                     "Empty homepage but no error. Please report this to developers",
