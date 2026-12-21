@@ -52,6 +52,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   double dragOffsetY = 0.0;
 
   Offset _doubleTapPosition = Offset.zero;
+  bool _doubleTapFromMouse = false;
   int _leftTapCount = 0;
   int _rightTapCount = 0;
   bool _showLeftRipple = false;
@@ -426,15 +427,22 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             child: GestureDetector(
                 // pass taps to elements below
                 behavior: HitTestBehavior.translucent,
-                // Mouse clicks must not toggle the controls the hover already shows
+                // Mouse: click plays/pauses, double click toggles fullscreen,
+                // the hover already shows the controls
                 onTapUp: (details) {
                   if (details.kind != PointerDeviceKind.mouse) {
                     showControlsOverlay();
+                  } else if (controller.value.isInitialized) {
+                    playPausePlayer();
                   }
                 },
-                onDoubleTapDown: (details) =>
-                    _doubleTapPosition = details.localPosition,
-                onDoubleTap: () => handleDoubleTap(_videoWidth),
+                onDoubleTapDown: (details) {
+                  _doubleTapPosition = details.localPosition;
+                  _doubleTapFromMouse = details.kind == PointerDeviceKind.mouse;
+                },
+                onDoubleTap: () => _doubleTapFromMouse
+                    ? widget.toggleFullScreen.call()
+                    : handleDoubleTap(_videoWidth),
                 onVerticalDragUpdate: (details) {
                   setState(() {
                     dragOffsetY = (dragOffsetY + details.delta.dy).clamp(
