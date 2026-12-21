@@ -421,126 +421,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                                     : constraints.maxWidth * 9 / 16,
                                 child: videoPlayerException != null
                                     ? buildErrorScreen()
-                                    : Stack(
-                                        alignment: Alignment.center,
-                                        children: <Widget>[
-                                          controller.value.isInitialized
-                                              // This makes the video 16:9 while loading -> skeleton looks weird otherwise
-                                              ? AspectRatio(
-                                                  aspectRatio: controller
-                                                          .value.isInitialized
-                                                      ? controller
-                                                          .value.aspectRatio
-                                                      : 16 / 9,
-                                                  child:
-                                                      VideoPlayer(controller))
-                                              : const CircularProgressIndicator(
-                                                  color: Colors.white),
-                                          // gray background to make buttons more visible when overlay is on
-                                          OverlayWidget(
-                                            showControls: showControls,
-                                            child: Container(
-                                              width: double.infinity,
-                                              height: double.infinity,
-                                              color: Colors.black
-                                                  .withValues(alpha: 0.5),
-                                            ),
-                                          ),
-                                          buildSkipWidget(constraints.maxWidth,
-                                              constraints.maxHeight),
-                                          OverlayWidget(
-                                            showControls: showControls &&
-                                                !hidePlayControls,
-                                            child: controller.value.isBuffering
-                                                ? const CircularProgressIndicator(
-                                                    color: Colors.white,
-                                                  )
-                                                : CircleAvatar(
-                                                    radius: 28,
-                                                    backgroundColor: Colors
-                                                        .black
-                                                        .withValues(alpha: 0.2),
-                                                    child: IconButton(
-                                                      splashColor:
-                                                          Colors.transparent,
-                                                      icon: Icon(
-                                                        controller
-                                                                .value.isPlaying
-                                                            ? Icons.pause
-                                                            : Icons.play_arrow,
-                                                        size: 40.0,
-                                                        color: Colors.white,
-                                                      ),
-                                                      color: Colors.white,
-                                                      onPressed:
-                                                          playPausePlayer,
-                                                    ),
-                                                  ),
-                                          ),
-                                          Positioned(
-                                              left: progressThumbnailPosition,
-                                              bottom: 50,
-                                              // TODO: Set size limits
-                                              child: OverlayWidget(
-                                                  showControls: showControls,
-                                                  child: showProgressThumbnail
-                                                      ? widget.progressThumbnails !=
-                                                              null
-                                                          ? SafeMemoryImage(
-                                                              bytes:
-                                                                  timelineProgressThumbnail,
-                                                              width: 160,
-                                                              height: 90,
-                                                              errorWidget:
-                                                                  const SizedBox())
-                                                          : Container(
-                                                              color:
-                                                                  Colors.black,
-                                                              width: 160,
-                                                              height: 90,
-                                                              child: const Center(
-                                                                  child: CircularProgressIndicator(
-                                                                      color: Colors
-                                                                          .white)))
-                                                      : const SizedBox())),
-                                          Positioned(
-                                              top: 5,
-                                              right: 10,
-                                              child: buildQualityDropdown()),
-                                          Positioned(
-                                            bottom: 5.0,
-                                            left: 20.0,
-                                            right: 0.0,
-                                            child: Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.start,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.center,
-                                                children: <Widget>[
-                                                  Expanded(
-                                                    child: buildProgressBar(),
-                                                  ),
-                                                  OverlayWidget(
-                                                      showControls:
-                                                          showControls,
-                                                      child: IconButton(
-                                                        icon: Icon(
-                                                          widget.isFullScreen
-                                                              ? Icons
-                                                                  .fullscreen_exit
-                                                              : Icons
-                                                                  .fullscreen,
-                                                          color: Colors.white,
-                                                          size: 30.0,
-                                                        ),
-                                                        onPressed: widget
-                                                            .toggleFullScreen
-                                                            .call,
-                                                      )),
-                                                ]),
-                                          ),
-                                        ],
-                                      )));
+                                    : buildPlayerStack(constraints)));
                       }))),
               // overlay back button unless actively playing video
               if (!controller.value.isInitialized ||
@@ -569,34 +450,182 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     ]));
   }
 
-  Widget buildQualityDropdown() {
-    return OverlayWidget(
-        showControls: showControls,
-        // TODO: Force animation to always go downwards
-        child: DropdownButton<String>(
-          style: const TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.bold,
-            fontSize: 16,
+  Widget buildPlayerStack(BoxConstraints constraints) {
+    return Stack(
+      alignment: Alignment.center,
+      children: <Widget>[
+        controller.value.isInitialized
+            // This makes the video 16:9 while loading -> skeleton looks weird otherwise
+            ? AspectRatio(
+                aspectRatio: controller.value.isInitialized
+                    ? controller.value.aspectRatio
+                    : 16 / 9,
+                child: VideoPlayer(controller))
+            : const CircularProgressIndicator(color: Colors.white),
+        // gray background to make buttons more visible when overlay is on
+        OverlayWidget(
+          showControls: showControls,
+          child: Container(
+            width: double.infinity,
+            height: double.infinity,
+            color: Colors.black.withValues(alpha: 0.5),
           ),
-          dropdownColor: Colors.black87,
-          padding: const EdgeInsets.all(0.0),
-          value: "${selectedResolution}p",
-          underline: const SizedBox(),
-          onChanged: (String? newValue) async {
-            selectedResolution =
-                int.parse(newValue!.substring(0, newValue.length - 1));
-            initVideoController(
-                widget.videoMetadata.m3u8Uris[selectedResolution]!);
-          },
-          items: sortedResolutions.map<DropdownMenuItem<String>>((int value) {
-            return DropdownMenuItem<String>(
-              value: "${value}p",
-              child: Text("${value}p",
-                  style: const TextStyle(color: Colors.white)),
-            );
-          }).toList(),
-        ));
+        ),
+        buildSkipWidget(constraints.maxWidth, constraints.maxHeight),
+        OverlayWidget(
+            showControls: showControls && !hidePlayControls,
+            child: buildBufferingSpinner()),
+        Positioned(
+            left: progressThumbnailPosition,
+            bottom: 50,
+            child: OverlayWidget(
+                showControls: showControls, child: buildProgressThumbnail())),
+        Positioned(
+            top: 5,
+            right: 10,
+            child: OverlayWidget(
+                showControls: showControls, child: buildQualityDropdown())),
+        Positioned(
+          bottom: 5.0,
+          left: 20.0,
+          right: 0.0,
+          child: Row(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: <Widget>[
+                Expanded(
+                  child: buildProgressBar(),
+                ),
+                OverlayWidget(
+                    showControls: showControls, child: buildPlayPauseButton()),
+              ]),
+        ),
+      ],
+    );
+  }
+
+  Widget buildSkipWidget(double videoWidth, double videoHeight) {
+    final halfWidth = videoWidth / 2;
+
+    // Align relative to full video dimensions
+    final tapAlign = Alignment(
+      (_doubleTapPosition.dx / videoWidth) * 2 - 1,
+      (_doubleTapPosition.dy / videoHeight).clamp(0.0, 1.0) * 2 - 1,
+    );
+
+    Widget ripple(bool isLeft) => Positioned.fill(
+          child: AnimatedOpacity(
+            opacity: (isLeft ? _showLeftRipple : _showRightRipple) ? 1 : 0,
+            duration: const Duration(milliseconds: 200),
+            child: Stack(children: [
+              // Full-width gradient — fades to transparent, no hard cut
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      center: tapAlign,
+                      radius: 0.6,
+                      colors: [Colors.white60, Colors.transparent],
+                    ),
+                  ),
+                ),
+              ),
+              // Icon anchored to its half
+              Positioned(
+                left: isLeft ? 0 : halfWidth,
+                right: isLeft ? halfWidth : 0,
+                top: 0,
+                bottom: 0,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(isLeft ? Icons.fast_rewind : Icons.fast_forward,
+                        color: Colors.white, size: 46),
+                    Text(
+                        "${isLeft ? '-' : '+'}${skipBy * (isLeft ? _leftTapCount : _rightTapCount)}s",
+                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          shadows: [
+                            Shadow(blurRadius: 4, color: Colors.black54)
+                          ],
+                        )),
+                  ],
+                ),
+              ),
+            ]),
+          ),
+        );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [ripple(true), ripple(false)],
+    );
+  }
+
+  Widget buildBufferingSpinner() {
+    return controller.value.isBuffering
+        ? const CircularProgressIndicator(
+            color: Colors.white,
+          )
+        : CircleAvatar(
+            radius: 28,
+            backgroundColor: Colors.black.withValues(alpha: 0.2),
+            child: IconButton(
+              splashColor: Colors.transparent,
+              icon: Icon(
+                controller.value.isPlaying ? Icons.pause : Icons.play_arrow,
+                size: 40.0,
+                color: Colors.white,
+              ),
+              color: Colors.white,
+              onPressed: playPausePlayer,
+            ),
+          );
+  }
+
+  Widget buildProgressThumbnail() {
+    // TODO: Set size limits
+    return showProgressThumbnail
+        ? widget.progressThumbnails != null
+            ? SafeMemoryImage(
+                bytes: timelineProgressThumbnail,
+                width: 160,
+                height: 90,
+                errorWidget: const SizedBox())
+            : Container(
+                color: Colors.black,
+                width: 160,
+                height: 90,
+                child: const Center(
+                    child: CircularProgressIndicator(color: Colors.white)))
+        : const SizedBox();
+  }
+
+  Widget buildQualityDropdown() {
+    // TODO: Force animation to always go downwards
+    return DropdownButton<String>(
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: FontWeight.bold,
+        fontSize: 16,
+      ),
+      dropdownColor: Colors.black87,
+      padding: const EdgeInsets.all(0.0),
+      value: "${selectedResolution}p",
+      underline: const SizedBox(),
+      onChanged: (String? newValue) async {
+        selectedResolution =
+            int.parse(newValue!.substring(0, newValue.length - 1));
+        initVideoController(widget.videoMetadata.m3u8Uris[selectedResolution]!);
+      },
+      items: sortedResolutions.map<DropdownMenuItem<String>>((int value) {
+        return DropdownMenuItem<String>(
+          value: "${value}p",
+          child: Text("${value}p", style: const TextStyle(color: Colors.white)),
+        );
+      }).toList(),
+    );
   }
 
   Widget buildProgressBar() {
@@ -662,62 +691,14 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             onSeek: (duration) => controller.seekTo(duration)));
   }
 
-  Widget buildSkipWidget(double videoWidth, double videoHeight) {
-    final halfWidth = videoWidth / 2;
-
-    // Align relative to full video dimensions
-    final tapAlign = Alignment(
-      (_doubleTapPosition.dx / videoWidth) * 2 - 1,
-      (_doubleTapPosition.dy / videoHeight).clamp(0.0, 1.0) * 2 - 1,
-    );
-
-    Widget ripple(bool isLeft) => Positioned.fill(
-          child: AnimatedOpacity(
-            opacity: (isLeft ? _showLeftRipple : _showRightRipple) ? 1 : 0,
-            duration: const Duration(milliseconds: 200),
-            child: Stack(children: [
-              // Full-width gradient — fades to transparent, no hard cut
-              Positioned.fill(
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: tapAlign,
-                      radius: 0.6,
-                      colors: [Colors.white60, Colors.transparent],
-                    ),
-                  ),
-                ),
-              ),
-              // Icon anchored to its half
-              Positioned(
-                left: isLeft ? 0 : halfWidth,
-                right: isLeft ? halfWidth : 0,
-                top: 0,
-                bottom: 0,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(isLeft ? Icons.fast_rewind : Icons.fast_forward,
-                        color: Colors.white, size: 46),
-                    Text(
-                        "${isLeft ? '-' : '+'}${skipBy * (isLeft ? _leftTapCount : _rightTapCount)}s",
-                        style: Theme.of(context).textTheme.titleLarge!.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.bold,
-                          shadows: [
-                            Shadow(blurRadius: 4, color: Colors.black54)
-                          ],
-                        )),
-                  ],
-                ),
-              ),
-            ]),
-          ),
-        );
-
-    return Stack(
-      fit: StackFit.expand,
-      children: [ripple(true), ripple(false)],
+  Widget buildPlayPauseButton() {
+    return IconButton(
+      icon: Icon(
+        widget.isFullScreen ? Icons.fullscreen_exit : Icons.fullscreen,
+        color: Colors.white,
+        size: 30.0,
+      ),
+      onPressed: widget.toggleFullScreen.call,
     );
   }
 }
