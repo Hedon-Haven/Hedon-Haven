@@ -63,10 +63,10 @@ class NetworkTrace {
     return contentType.contains("json")
         ? "json"
         : contentType.contains("html")
-            ? "html"
-            : contentType.contains("javascript")
-                ? "js"
-                : "bin";
+        ? "html"
+        : contentType.contains("javascript")
+        ? "js"
+        : "bin";
   }
 
   Map<String, dynamic> toJson() => toMap();
@@ -110,8 +110,8 @@ extension NetworkTraces on Object {
 
 /// Returns a [ScrapingException] when a field is null, but should have been
 /// scraped from the provider
-ScrapingException? throwOnMissedField(
-    Map<String, dynamic> map, Set<String> unavailableFields) {
+ScrapingException? throwOnMissedField(Map<String, dynamic> map,
+    Set<String> unavailableFields) {
   // ignore fields that are not designed to be scraped
   const ignore = {"scrapeFailException", "lastWatched", "addedOn"};
   final nullKeys = [
@@ -190,7 +190,7 @@ class ExternalLinkParsed {
         type: ContentType.fromString(map["type"]),
         iD: map["iD"],
         searchRequest: tryParse(
-            () => UniversalSearchRequest.fromMap(map["searchRequest"])),
+                () => UniversalSearchRequest.fromMap(map["searchRequest"])),
         pageCount: map["pageCount"]);
   }
 }
@@ -233,7 +233,8 @@ class UniversalSearchRequest {
     List<String>? keywordsInclude,
     List<String>? keywordsExclude,
     bool? historySearch,
-  })  : searchString = searchString ?? "",
+  })
+      : searchString = searchString ?? "",
         sortingType = sortingType ?? "Relevance",
         dateRange = dateRange ?? "All time",
         minQuality = minQuality ?? 0,
@@ -373,14 +374,14 @@ class UniversalVideoPreview {
   /// Mock constructor for skeleton
   UniversalVideoPreview.skeleton()
       : this(
-            iD: "mockID",
-            thumbnail: "mockThumbnail",
-            title: BoneMock.paragraph,
-            viewsTotal: 100,
-            maxQuality: 100,
-            ratingsPositivePercent: 10,
-            authorName: BoneMock.name,
-            unavailableFields: const {});
+      iD: "mockID",
+      thumbnail: "mockThumbnail",
+      title: BoneMock.paragraph,
+      viewsTotal: 100,
+      maxQuality: 100,
+      ratingsPositivePercent: 10,
+      authorName: BoneMock.name,
+      unavailableFields: const {});
 
   UniversalVideoPreview({
     required String? iD,
@@ -409,7 +410,8 @@ class UniversalVideoPreview {
     this.addedOn,
     required this.unavailableFields,
     ScrapingException? scrapeFailException,
-  })  : iD = iD ?? "",
+  })
+      : iD = iD ?? "",
         title = title ?? "",
         verifiedAuthor = verifiedAuthor ?? false,
         virtualReality = virtualReality ?? false,
@@ -444,20 +446,20 @@ class UniversalVideoPreview {
     };
   }
 
-  static UniversalVideoPreview fromMap(
-      Map<String, dynamic> map, PluginInterface? plugin) {
+  static UniversalVideoPreview fromMap(Map<String, dynamic> map,
+      PluginInterface? plugin) {
     return UniversalVideoPreview(
         iD: map["iD"],
         title: map["title"],
         plugin: plugin,
         thumbnail: map["thumbnail"],
         thumbnailHttpHeaders:
-            (map["thumbnailHttpHeaders"] as Map?)?.cast<String, String>(),
+        (map["thumbnailHttpHeaders"] as Map?)?.cast<String, String>(),
         thumbnailBinary:
-            tryParse(() => Uint8List.fromList(map["thumbnailBinary"])),
+        tryParse(() => Uint8List.fromList(map["thumbnailBinary"])),
         previewVideo: tryParse(() => Uri.parse(map["previewVideo"])),
         previewVideoHttpHeaders:
-            (map["previewVideoHttpHeaders"] as Map?)?.cast<String, String>(),
+        (map["previewVideoHttpHeaders"] as Map?)?.cast<String, String>(),
         duration: tryParse(() => Duration(seconds: map["duration"])),
         viewsTotal: map["viewsTotal"],
         ratingsPositivePercent: map["ratingsPositivePercent"],
@@ -469,9 +471,9 @@ class UniversalVideoPreview {
         lastWatched: tryParseFromUnixTime(map["lastWatched"]),
         addedOn: tryParseFromUnixTime(map["addedOn"]),
         unavailableFields:
-            (map["unavailableFields"] as List).cast<String>().toSet(),
+        (map["unavailableFields"] as List).cast<String>().toSet(),
         scrapeFailException: tryParse(
-          () => ScrapingException.fromMap(map["scrapeFailException"]),
+              () => ScrapingException.fromMap(map["scrapeFailException"]),
         ));
   }
 }
@@ -520,21 +522,21 @@ class UniversalVideoMetadata {
   /// Require ID as otherwise bug reports are useless
   UniversalVideoMetadata.skeleton(String iD)
       : this(
-            iD: iD,
-            m3u8Uris: {},
-            playbackHttpHeaders: {},
-            title: List<String>.filled(10, 'title').join(),
-            // long string
-            universalVideoPreview: UniversalVideoPreview.skeleton(),
-            authorID: 'none',
-            authorName: BoneMock.name,
-            authorAvatar: "mockAvatar",
-            actors: [
-              (name: "mock", authorID: "none", avatar: "mockAvatar"),
-              (name: "mock", authorID: "none", avatar: "mockAvatar")
-            ],
-            rawHtml: Document(),
-            unavailableFields: const {});
+      iD: iD,
+      m3u8Uris: {},
+      playbackHttpHeaders: {},
+      title: List<String>.filled(10, 'title').join(),
+      // long string
+      universalVideoPreview: UniversalVideoPreview.skeleton(),
+      authorID: 'none',
+      authorName: BoneMock.name,
+      authorAvatar: "mockAvatar",
+      actors: [
+        (name: "mock", authorID: "none", avatar: "mockAvatar"),
+        (name: "mock", authorID: "none", avatar: "mockAvatar")
+      ],
+      rawHtml: Document(),
+      unavailableFields: const {});
 
   UniversalVideoMetadata({
     required this.iD,
@@ -578,11 +580,12 @@ class UniversalVideoMetadata {
       "authorSubscriberCount": authorSubscriberCount,
       "authorAvatar": authorAvatar,
       "actors": actors
-          ?.map((e) => {
-                "name": e.name,
-                "authorID": e.authorID,
-                "avatar": e.avatar,
-              })
+          ?.map((e) =>
+      {
+        "name": e.name,
+        "authorID": e.authorID,
+        "avatar": e.avatar,
+      })
           .toList(),
       "description": description,
       "viewsTotal": viewsTotal,
@@ -600,28 +603,29 @@ class UniversalVideoMetadata {
     };
   }
 
-  static UniversalVideoMetadata fromMap(
-      Map<String, dynamic> map, PluginInterface? plugin) {
+  static UniversalVideoMetadata fromMap(Map<String, dynamic> map,
+      PluginInterface? plugin) {
     return UniversalVideoMetadata(
       iD: map["iD"],
       m3u8Uris: (map["m3u8Uris"] as Map)
           .map((k, v) => MapEntry(int.parse(k), Uri.parse(v))),
       playbackHttpHeaders:
-          (map["playbackHttpHeaders"] as Map?)?.cast<String, String>(),
+      (map["playbackHttpHeaders"] as Map?)?.cast<String, String>(),
       title: map["title"],
       plugin: plugin,
       universalVideoPreview:
-          UniversalVideoPreview.fromMap(map["universalVideoPreview"], plugin),
+      UniversalVideoPreview.fromMap(map["universalVideoPreview"], plugin),
       authorID: map["authorID"],
       authorName: map["authorName"],
       authorSubscriberCount: map["authorSubscriberCount"],
       authorAvatar: map["authorAvatar"],
       actors: (map["actors"] as List?)
-          ?.map((e) => (
-                name: e["name"] as String,
-                authorID: e["authorID"] as String,
-                avatar: e["avatar"] as String?,
-              ))
+          ?.map((e) =>
+      (
+      name: e["name"] as String,
+      authorID: e["authorID"] as String,
+      avatar: e["avatar"] as String?,
+      ))
           .toList(),
       description: map["description"],
       viewsTotal: map["viewsTotal"],
@@ -633,12 +637,12 @@ class UniversalVideoMetadata {
       ratingsTotal: map["ratingsTotal"],
       virtualReality: map["virtualReality"] as bool? ?? false,
       chapters: (map["chapters"] as Map?)?.map(
-          (k, v) => MapEntry(Duration(seconds: int.parse(k)), v as String)),
+              (k, v) => MapEntry(Duration(seconds: int.parse(k)), v as String)),
       rawHtml: html.parse(map["rawHtml"]),
       unavailableFields:
-          (map["unavailableFields"] as List).cast<String>().toSet(),
+      (map["unavailableFields"] as List).cast<String>().toSet(),
       scrapeFailException:
-          tryParse(() => ScrapingException.fromMap(map["scrapeFailException"])),
+      tryParse(() => ScrapingException.fromMap(map["scrapeFailException"])),
     );
   }
 }
@@ -676,17 +680,17 @@ class UniversalAuthorPage {
   /// Require ID as otherwise bug reports are useless
   UniversalAuthorPage.skeleton(String iD)
       : this(
-            iD: iD,
-            name: BoneMock.name,
-            avatar: "mockAvatar",
-            banner: "mockBanner",
-            externalLinks: {"": Uri.parse("")},
-            viewsTotal: 100,
-            videosTotal: 100,
-            subscribers: 100,
-            rank: 100,
-            rawHtml: Document(),
-            unavailableFields: const {});
+      iD: iD,
+      name: BoneMock.name,
+      avatar: "mockAvatar",
+      banner: "mockBanner",
+      externalLinks: {"": Uri.parse("")},
+      viewsTotal: 100,
+      videosTotal: 100,
+      subscribers: 100,
+      rank: 100,
+      rawHtml: Document(),
+      unavailableFields: const {});
 
   UniversalAuthorPage({
     required this.iD,
@@ -730,8 +734,8 @@ class UniversalAuthorPage {
     };
   }
 
-  static UniversalAuthorPage fromMap(
-      Map<String, dynamic> map, PluginInterface? plugin) {
+  static UniversalAuthorPage fromMap(Map<String, dynamic> map,
+      PluginInterface? plugin) {
     return UniversalAuthorPage(
       iD: map["iD"],
       name: map["name"],
@@ -741,7 +745,7 @@ class UniversalAuthorPage {
       aliases: (map["aliases"] as List?)?.cast<String>(),
       description: map["description"],
       advancedDescription:
-          (map["advancedDescription"] as Map?)?.cast<String, String>(),
+      (map["advancedDescription"] as Map?)?.cast<String, String>(),
       externalLinks: (map["externalLinks"] as Map?)
           ?.map((k, v) => MapEntry(k as String, Uri.parse(v))),
       viewsTotal: map["viewsTotal"],
@@ -750,9 +754,9 @@ class UniversalAuthorPage {
       rank: map["rank"],
       rawHtml: html.parse(map["rawHtml"]),
       unavailableFields:
-          (map["unavailableFields"] as List).cast<String>().toSet(),
+      (map["unavailableFields"] as List).cast<String>().toSet(),
       scrapeFailException:
-          tryParse(() => ScrapingException.fromMap(map["scrapeFailException"])),
+      tryParse(() => ScrapingException.fromMap(map["scrapeFailException"])),
     );
   }
 }
@@ -797,12 +801,12 @@ class UniversalComment {
   /// Mock constructor for skeleton
   UniversalComment.skeleton()
       : this(
-            iD: "mockID",
-            videoID: "mockVideoID",
-            author: "author",
-            commentBody: List<String>.filled(5, "comment").join(),
-            hidden: false,
-            unavailableFields: const {});
+      iD: "mockID",
+      videoID: "mockVideoID",
+      author: "author",
+      commentBody: List<String>.filled(5, "comment").join(),
+      hidden: false,
+      unavailableFields: const {});
 
   UniversalComment({
     required String? iD,
@@ -822,7 +826,8 @@ class UniversalComment {
     this.replyComments,
     required this.unavailableFields,
     ScrapingException? scrapeFailException,
-  })  : iD = iD ?? "",
+  })
+      : iD = iD ?? "",
         author = author ?? "",
         commentBody = commentBody ?? "",
         scrapeFailException = scrapeFailException ??
@@ -848,14 +853,14 @@ class UniversalComment {
       "ratingsTotal": ratingsTotal,
       "commentDate": convertToUnixTime(commentDate),
       "replyComments":
-          replyComments?.map((comment) => comment.toMap()).toList(),
+      replyComments?.map((comment) => comment.toMap()).toList(),
       "unavailableFields": unavailableFields.toList(),
       "scrapeFailException": scrapeFailException?.toMap(),
     };
   }
 
-  static UniversalComment fromMap(
-      Map<String, dynamic> map, PluginInterface? plugin) {
+  static UniversalComment fromMap(Map<String, dynamic> map,
+      PluginInterface? plugin) {
     return UniversalComment(
       iD: map["iD"],
       videoID: map["videoID"],
@@ -875,9 +880,9 @@ class UniversalComment {
           ?.map((c) => UniversalComment.fromMap(c, plugin))
           .toList(),
       unavailableFields:
-          (map["unavailableFields"] as List).cast<String>().toSet(),
+      (map["unavailableFields"] as List).cast<String>().toSet(),
       scrapeFailException:
-          tryParse(() => ScrapingException.fromMap(map["scrapeFailException"])),
+      tryParse(() => ScrapingException.fromMap(map["scrapeFailException"])),
     );
   }
 }
