@@ -420,6 +420,7 @@ class _VideoListState extends State<VideoList> {
                       videoID: videoList![index].iD,
                     ),
                 closedBuilder: (context, openContainer) => MouseRegion(
+                    cursor: SystemMouseCursors.click,
                     onEnter: (_) => showPreview(index),
                     child: GestureDetector(
                         onLongPressStart: (details) =>
