@@ -9,6 +9,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '/services/bug_report_manager.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
+import '/ui/utils/handle_desktop_events.dart' show PlayerShortcut;
 import '/ui/widgets/safe_image.dart';
 import '/utils/exceptions.dart';
 import '/utils/global_vars.dart';
@@ -59,6 +60,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   Timer? _rightRippleTimer;
 
   double _videoWidth = 0.0;
+  late final StreamSubscription<PlayerShortcut> shortcutSubscription;
 
   @override
   void initState() {
@@ -70,6 +72,25 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
 
     sharedStorage.getInt("media_seek_duration").then((value) {
       skipBy = value!;
+    });
+
+    shortcutSubscription = playerShortcutEvent.stream.listen((shortcut) {
+      // Ignore while another page or dialog is on top
+      if (!controller.value.isInitialized ||
+          !(ModalRoute.of(context)?.isCurrent ?? false)) {
+        return;
+      }
+      switch (shortcut) {
+        case PlayerShortcut.playPause:
+          showControls = true;
+          playPausePlayer();
+        case PlayerShortcut.seekBack:
+          skip(true);
+        case PlayerShortcut.seekForward:
+          skip(false);
+        case PlayerShortcut.fullscreen:
+          widget.toggleFullScreen.call();
+      }
     });
 
     initVideoPlayer();
@@ -119,6 +140,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     // "Cannot add event after closing" errors from fvp's native callbacks
     controllerInitFuture?.whenComplete(controller.dispose) ??
         controller.dispose();
+    shortcutSubscription.cancel();
     hideControlsTimer?.cancel();
     _leftRippleTimer?.cancel();
     _rightRippleTimer?.cancel();
@@ -308,6 +330,10 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     // Do not trigger in the middle-ish of the screen
     if (dx >= videoWidth * 3 / 8 && dx <= videoWidth * 5 / 8) return;
 
+    skip(isLeft);
+  }
+
+  void skip(bool isLeft) {
     // Stop opposite ripple if active
     if (isLeft) {
       _rightRippleTimer?.cancel();

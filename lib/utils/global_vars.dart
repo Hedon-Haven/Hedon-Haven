@@ -7,7 +7,8 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '/services/http_manager.dart';
-import '/ui/utils/handle_desktop_events.dart' show DesktopShortcut;
+import '/ui/utils/handle_desktop_events.dart'
+    show DesktopShortcut, PlayerShortcut;
 import '/ui/utils/navigator_path_observer.dart';
 import 'custom_logger.dart';
 
@@ -46,6 +47,9 @@ late StreamController<void> devOptionsChangedEvent;
 
 /// Fired by the global desktop key handler in handle_desktop_events.dart
 late StreamController<DesktopShortcut> desktopShortcutEvent;
+
+/// Fired by the same handler for player keys. Has a listener only while a player exists
+late StreamController<PlayerShortcut> playerShortcutEvent;
 
 /// Global visual app reload. MUST be set from initGlobalSetState, NOT from the main initGlobalVars()
 late void Function() globalSetState;
@@ -101,6 +105,7 @@ Future<void> initHttpClient() async {
 Future<void> initEvents() async {
   logger.i("Initializing stream controllers");
   desktopShortcutEvent = StreamController<DesktopShortcut>.broadcast();
+  playerShortcutEvent = StreamController<PlayerShortcut>.broadcast();
   reloadVideoListEvent = StreamController<void>.broadcast();
   pluginUpdatesAvailableEvent = StreamController<int>.broadcast();
   devOptionsChangedEvent = StreamController<void>.broadcast();
