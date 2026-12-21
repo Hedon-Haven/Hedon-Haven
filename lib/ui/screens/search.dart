@@ -154,13 +154,8 @@ class _SearchScreenState extends State<SearchScreen> {
             : historySuggestions;
     logger.d("Search suggestions not empty?: ${searchSuggestions?.isNotEmpty}");
     return Scaffold(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+        backgroundColor: Theme.of(context).colorScheme.surfaceContainerHigh,
         appBar: AppBar(
-          backgroundColor: ElevationOverlay.applySurfaceTint(
-            Theme.of(context).colorScheme.surface,
-            Theme.of(context).colorScheme.surfaceTint,
-            3.0,
-          ),
           automaticallyImplyLeading: false,
           titleSpacing: 0.0,
           title: Row(children: [
@@ -168,7 +163,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 // Same structure as the search bar on the results screen
                 child: Material(
                     borderRadius: BorderRadius.circular(25),
-                    color: Theme.of(context).colorScheme.surfaceVariant,
+                    color:
+                        Theme.of(context).colorScheme.surfaceContainerHighest,
                     child: Row(children: [
                       IconButton(
                           icon: const Icon(Icons.arrow_back),

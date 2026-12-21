@@ -156,7 +156,9 @@ class _ResultsScreenState extends State<ResultsScreen> {
                           borderRadius: const BorderRadius.horizontal(
                               left: Radius.circular(25),
                               right: Radius.circular(25)),
-                          color: Theme.of(context).colorScheme.surfaceVariant,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
                           child: Row(children: [
                             IconButton(
                                 icon: const Icon(Icons.arrow_back),
