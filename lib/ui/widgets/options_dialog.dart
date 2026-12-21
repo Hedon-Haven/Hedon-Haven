@@ -1,4 +1,8 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
+
+import '/ui/utils/screen_size.dart';
 
 class OptionsTile extends StatefulWidget {
   final String title;
@@ -38,6 +42,13 @@ class _OptionsTileState extends State<OptionsTile> {
               context: context,
               builder: (BuildContext context) {
                 return AlertDialog(
+                  // Wider on larger windows: grows with the window up to a cap
+                  constraints: context.screenSize == ScreenSize.compact
+                      ? null
+                      : BoxConstraints(
+                          minWidth:
+                              min(MediaQuery.sizeOf(context).width * 0.3, 400),
+                          maxWidth: 560),
                   backgroundColor: Theme.of(context).colorScheme.surfaceVariant,
                   title: Text(widget.title),
                   actions: <Widget>[
