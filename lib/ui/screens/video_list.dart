@@ -320,75 +320,77 @@ class _VideoListState extends State<VideoList> {
     // If the list is empty -> no results, but no error getting them either
     if ((videoList?.isEmpty ?? true) && !isLoadingResults) {
       return SliverToBoxAdapter(
-          child: Center(child: Builder(builder: (context) {
-        final double width = MediaQuery.of(context).size.width;
-        return Padding(
-            padding: EdgeInsets.only(
-                left: width * 0.05, right: width * 0.05, bottom: 50),
-            child: Column(children: [
-              Padding(
-                  padding: const EdgeInsets.only(top: 50, bottom: 30),
-                  child: Text(
-                      // Null means error
-                      videoList == null
-                          ? widget.noPluginsEnabled
-                              ? widget.noPluginsMessage
-                              : (isInternetConnected &&
-                                      !widget.ignoreInternetError)
-                                  ? widget.noResultsErrorMessage
-                                  : "No internet connection"
-                          // non-null but empty means no results
-                          : widget.noResultsMessage,
-                      style: const TextStyle(fontSize: 20),
-                      textAlign: TextAlign.center)),
-              if (videoList == null &&
-                  isInternetConnected &&
-                  !widget.noPluginsEnabled &&
-                  widget.showScrapingReportButton) ...[
-                ElevatedButton(
-                    style: TextButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary),
-                    child: Text("Open scraping report",
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(
-                                color:
-                                    Theme.of(context).colorScheme.onPrimary)),
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          settings: RouteSettings(
-                              name: "/bug-reports-list-scraping-mode"),
-                          builder: (context) => BugReportsListScreen(
-                            scrapingReportMode: true,
-                            bugReportsList: widget.bugReports!,
-                          ),
-                        ),
-                      );
-                    })
-              ],
-              if (widget.noPluginsEnabled) ...[
-                ElevatedButton(
-                    style: TextButton.styleFrom(
-                        backgroundColor: Theme.of(context).colorScheme.primary),
-                    child: Text("Open plugin settings",
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(
-                                color:
-                                    Theme.of(context).colorScheme.onPrimary)),
-                    onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          settings: RouteSettings(name: "/plugins_list"),
-                          builder: (context) => PluginsScreen(),
-                        )))
-              ]
-            ]));
-      }))); // keep existing empty/error content unchanged, just wrap in SliverToBoxAdapter
+          child: Center(
+              child: Padding(
+                  padding:
+                      const EdgeInsets.only(left: 20, right: 20, bottom: 50),
+                  child: Column(children: [
+                    Padding(
+                        padding: const EdgeInsets.only(top: 50, bottom: 30),
+                        child: Text(
+                            // Null means error
+                            videoList == null
+                                ? widget.noPluginsEnabled
+                                    ? widget.noPluginsMessage
+                                    : (isInternetConnected &&
+                                            !widget.ignoreInternetError)
+                                        ? widget.noResultsErrorMessage
+                                        : "No internet connection"
+                                // non-null but empty means no results
+                                : widget.noResultsMessage,
+                            style: const TextStyle(fontSize: 20),
+                            textAlign: TextAlign.center)),
+                    if (videoList == null &&
+                        isInternetConnected &&
+                        !widget.noPluginsEnabled &&
+                        widget.showScrapingReportButton) ...[
+                      ElevatedButton(
+                          style: TextButton.styleFrom(
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.primary),
+                          child: Text("Open scraping report",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimary)),
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                settings: RouteSettings(
+                                    name: "/bug-reports-list-scraping-mode"),
+                                builder: (context) => BugReportsListScreen(
+                                  scrapingReportMode: true,
+                                  bugReportsList: widget.bugReports!,
+                                ),
+                              ),
+                            );
+                          })
+                    ],
+                    if (widget.noPluginsEnabled) ...[
+                      ElevatedButton(
+                          style: TextButton.styleFrom(
+                              backgroundColor:
+                                  Theme.of(context).colorScheme.primary),
+                          child: Text("Open plugin settings",
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .titleMedium
+                                  ?.copyWith(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .onPrimary)),
+                          onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                settings: RouteSettings(name: "/plugins_list"),
+                                builder: (context) => PluginsScreen(),
+                              )))
+                    ]
+                  ])))); // keep existing empty/error content unchanged, just wrap in SliverToBoxAdapter
     }
 
     return SliverPadding(

@@ -18,10 +18,7 @@ Widget buildFailedToLoadWidget(
     BuildContext context, VideoPlayerScreenState vps) {
   return Center(
       child: Padding(
-          padding: EdgeInsets.only(
-              left: MediaQuery.of(context).size.width * 0.1,
-              right: MediaQuery.of(context).size.width * 0.1,
-              top: MediaQuery.of(context).size.height * 0.1),
+          padding: const EdgeInsets.only(left: 40, right: 40, top: 60),
           child: Column(children: [
             Text("Failed to load video page",
                 style: const TextStyle(fontSize: 20),
