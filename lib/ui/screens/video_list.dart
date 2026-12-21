@@ -139,7 +139,7 @@ class _VideoListState extends State<VideoList> {
 
     // Listen for changes to the plugins list/settings
     reloadVideoListEvent.stream.listen((_) {
-      if (widget.reloadInitialResults != null) {
+      if (mounted && widget.reloadInitialResults != null) {
         widget.videoList =
             widget.reloadInitialResults?.call() ?? Future.value(null);
         loadVideoResults();
