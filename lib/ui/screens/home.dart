@@ -7,6 +7,7 @@ import '/services/bug_report_manager.dart';
 import '/services/loading_handler.dart';
 import '/services/plugin_manager.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/widgets/sliver_header.dart';
 import '/utils/global_vars.dart';
 import '/utils/plugin_interface/plugin_interface.dart';
@@ -147,6 +148,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void openSearch() {
+    if (context.screenSize != ScreenSize.compact) {
+      SearchScreen.showOverlay(context, UniversalSearchRequest());
+      return;
+    }
     Navigator.push(
       context,
       PageRouteBuilder(

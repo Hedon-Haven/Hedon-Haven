@@ -87,6 +87,10 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   void openSearch() {
+    if (context.screenSize != ScreenSize.compact) {
+      SearchScreen.showOverlay(context, widget.searchRequest, alignLeft: true);
+      return;
+    }
     Navigator.push(
         context,
         MaterialPageRoute(

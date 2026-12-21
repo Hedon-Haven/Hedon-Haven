@@ -16,6 +16,56 @@ class SearchScreen extends StatefulWidget {
 
   SearchScreen({super.key, required this.previousSearch});
 
+  /// Shows the search screen as an overlay instead of new page
+  static Future<void> showOverlay(
+      BuildContext context, UniversalSearchRequest previousSearch,
+      {bool alignLeft = false}) {
+    final page = context.findRenderObject() as RenderBox;
+    final pageRect = page.localToGlobal(Offset.zero) & page.size;
+    return showGeneralDialog(
+        context: context,
+        barrierDismissible: true,
+        barrierLabel: "Close search",
+        barrierColor: Colors.transparent,
+        routeSettings: RouteSettings(name: "/search_screen"),
+        transitionDuration: const Duration(milliseconds: 300),
+        pageBuilder: (context, animation, _) {
+          final panelWidth = pageRect.width.clamp(0, 700).toDouble();
+          final barHeight = kToolbarHeight + MediaQuery.paddingOf(context).top;
+          final fullHeight = pageRect.height * 0.7;
+          final curved =
+              CurvedAnimation(parent: animation, curve: Curves.easeInOut);
+          return Stack(children: [
+            // Grows down from the app bar, like on compact
+            AnimatedBuilder(
+                animation: curved,
+                child: Material(
+                    elevation: 3,
+                    clipBehavior: Clip.antiAlias,
+                    shape: const RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.vertical(bottom: Radius.circular(28))),
+                    child: SearchScreen(previousSearch: previousSearch)),
+                builder: (_, child) => Positioned(
+                    // 15: left padding of the search bar on the results screen
+                    left: alignLeft
+                        ? pageRect.left + 15
+                        : pageRect.right - panelWidth,
+                    top: pageRect.top,
+                    width: panelWidth,
+                    height: barHeight + curved.value * (fullHeight - barHeight),
+                    // Not clipped when done, so the shadow stays
+                    child: ClipRect(
+                        clipBehavior:
+                            curved.value >= 1 ? Clip.none : Clip.hardEdge,
+                        child: OverflowBox(
+                            alignment: Alignment.topCenter,
+                            maxHeight: fullHeight,
+                            child: child)))),
+          ]);
+        });
+  }
+
   @override
   State<SearchScreen> createState() => _SearchScreenState();
 }
