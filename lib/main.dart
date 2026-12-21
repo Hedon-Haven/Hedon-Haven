@@ -360,23 +360,14 @@ class ViewerAppState extends State<ViewerApp> {
       return FutureBuilder<ThemeMode?>(
           future: themeMode,
           builder: (context, snapshot) {
-            final isMobilePlatform = Platform.isAndroid || Platform.isIOS;
             return MaterialApp(
                 title: "Hedon Haven",
                 theme: ThemeData(
-                  // Disable ripple effect on non-mobile OS
-                  splashFactory: isMobilePlatform
-                      ? InkRipple.splashFactory
-                      : NoSplash.splashFactory,
                   // Try to use system colors first and fallback to Green
                   colorScheme: lightColorScheme ??
                       ColorScheme.fromSwatch(primarySwatch: Colors.green),
                 ),
                 darkTheme: ThemeData(
-                  // Disable ripple effect on non-mobile OS
-                  splashFactory: isMobilePlatform
-                      ? InkRipple.splashFactory
-                      : NoSplash.splashFactory,
                   colorScheme: darkColorScheme ??
                       ColorScheme.fromSwatch(
                           primarySwatch: Colors.green,
