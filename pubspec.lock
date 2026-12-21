@@ -1079,10 +1079,10 @@ packages:
     dependency: transitive
     description:
       name: sqflite_common
-      sha256: e0911e08f2acf12e55bbb411f8a79c2592fa8d27bbb5cd55163ecd80f7644162
+      sha256: ef817cad357aa0b58455367fe291b9aa1973d7141a9b2cc038461e40d0db6062
       url: "https://pub.dev"
     source: hosted
-    version: "2.5.18+1"
+    version: "2.5.19"
   sqflite_common_ffi:
     dependency: "direct main"
     description:
