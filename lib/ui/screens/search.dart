@@ -15,12 +15,16 @@ import '/utils/universal_formats.dart';
 class SearchScreen extends StatefulWidget {
   UniversalSearchRequest previousSearch;
 
-  SearchScreen({super.key, required this.previousSearch});
+  /// Hide when opened from a screen that already has its own filter button
+  final bool showFilterButton;
+
+  SearchScreen(
+      {super.key, required this.previousSearch, this.showFilterButton = true});
 
   /// Shows the search screen as an overlay instead of new page
   static Future<void> showOverlay(
       BuildContext context, UniversalSearchRequest previousSearch,
-      {bool alignLeft = false}) {
+      {bool alignLeft = false, bool showFilterButton = true}) {
     final page = context.findRenderObject() as RenderBox;
     final pageRect = page.localToGlobal(Offset.zero) & page.size;
     return showGeneralDialog(
@@ -46,7 +50,9 @@ class SearchScreen extends StatefulWidget {
                     shape: const RoundedRectangleBorder(
                         borderRadius:
                             BorderRadius.vertical(bottom: Radius.circular(28))),
-                    child: SearchScreen(previousSearch: previousSearch)),
+                    child: SearchScreen(
+                        previousSearch: previousSearch,
+                        showFilterButton: showFilterButton)),
                 builder: (_, child) => Positioned(
                     // 15: left padding of the search bar on the results screen
                     left: alignLeft
@@ -69,13 +75,14 @@ class SearchScreen extends StatefulWidget {
 
   /// Shows the search screen as a new page, expanding from the app bar
   static Future<void> showFullscreen(
-      BuildContext context, UniversalSearchRequest previousSearch) {
+      BuildContext context, UniversalSearchRequest previousSearch,
+      {bool showFilterButton = true}) {
     return Navigator.push(
       context,
       PageRouteBuilder(
         settings: RouteSettings(name: "/search_screen"),
-        pageBuilder: (context, animation, _) =>
-            SearchScreen(previousSearch: previousSearch),
+        pageBuilder: (context, animation, _) => SearchScreen(
+            previousSearch: previousSearch, showFilterButton: showFilterButton),
         transitionsBuilder: (context, animation, _, child) {
           final curved =
               CurvedAnimation(parent: animation, curve: Curves.easeInOut);
@@ -260,27 +267,29 @@ class _SearchScreenState extends State<SearchScreen> {
                         },
                         icon: const Icon(Icons.clear),
                       ),
-                      IconButton(
-                        color: Theme.of(context).colorScheme.primary,
-                        onPressed: () {
-                          Navigator.of(context)
-                              .push(MaterialPageRoute(
-                                  settings:
-                                      RouteSettings(name: "/search_filter"),
-                                  builder: (context) => FilterScreen(
-                                      searchRequest: widget.previousSearch
-                                          .copyWith(
-                                              searchString: _controller.text))))
-                              .then((value) {
-                            if (value != null) {
-                              logger.i(
-                                  "Setting new filter settings: ${value.toMap()}");
-                              widget.previousSearch = value;
-                            }
-                          });
-                        },
-                        icon: const Icon(Icons.filter_alt),
-                      ),
+                      if (widget.showFilterButton)
+                        IconButton(
+                          color: Theme.of(context).colorScheme.primary,
+                          onPressed: () {
+                            Navigator.of(context)
+                                .push(MaterialPageRoute(
+                                    settings:
+                                        RouteSettings(name: "/search_filter"),
+                                    builder: (context) => FilterScreen(
+                                        searchRequest: widget.previousSearch
+                                            .copyWith(
+                                                searchString:
+                                                    _controller.text))))
+                                .then((value) {
+                              if (value != null) {
+                                logger.i(
+                                    "Setting new filter settings: ${value.toMap()}");
+                                widget.previousSearch = value;
+                              }
+                            });
+                          },
+                          icon: const Icon(Icons.filter_alt),
+                        ),
                     ]))),
           ]),
         ),

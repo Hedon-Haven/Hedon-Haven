@@ -89,10 +89,12 @@ class _ResultsScreenState extends State<ResultsScreen> {
 
   void openSearch() {
     if (context.screenSize != ScreenSize.compact) {
-      SearchScreen.showOverlay(context, widget.searchRequest, alignLeft: true);
+      SearchScreen.showOverlay(context, widget.searchRequest,
+          alignLeft: true, showFilterButton: false);
       return;
     }
-    SearchScreen.showFullscreen(context, widget.searchRequest);
+    SearchScreen.showFullscreen(context, widget.searchRequest,
+        showFilterButton: false);
   }
 
   void createResultsBugReport() async {
