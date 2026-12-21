@@ -92,13 +92,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
       SearchScreen.showOverlay(context, widget.searchRequest, alignLeft: true);
       return;
     }
-    Navigator.push(
-        context,
-        MaterialPageRoute(
-          settings: RouteSettings(name: "/search_screen"),
-          builder: (context) =>
-              SearchScreen(previousSearch: widget.searchRequest),
-        ));
+    SearchScreen.showFullscreen(context, widget.searchRequest);
   }
 
   void createResultsBugReport() async {
