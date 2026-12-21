@@ -84,6 +84,7 @@ Future<bool> startUpgrade(String currentVersion) async {
         continue case0_6_9;
       case0_6_9:
       case "0.6.9":
+      case "0.7.0":
         break;
       default:
         logger.e("Unknown version: $currentVersion. Not changing anything");
