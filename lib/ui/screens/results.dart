@@ -86,6 +86,16 @@ class _ResultsScreenState extends State<ResultsScreen> {
     Navigator.of(context).pop();
   }
 
+  void openSearch() {
+    Navigator.push(
+        context,
+        MaterialPageRoute(
+          settings: RouteSettings(name: "/search_screen"),
+          builder: (context) =>
+              SearchScreen(previousSearch: widget.searchRequest),
+        ));
+  }
+
   void createResultsBugReport() async {
     List<BugReport> reportedBugs = await Navigator.push(
           context,
@@ -131,13 +141,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
               title: Padding(
                   padding: const EdgeInsets.only(left: 15, bottom: 6, top: 1),
                   child: GestureDetector(
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          settings: RouteSettings(name: "/search_screen"),
-                          builder: (context) => SearchScreen(
-                              previousSearch: widget.searchRequest),
-                        )),
+                    onTap: openSearch,
                     child: Material(
                       borderRadius: const BorderRadius.horizontal(
                           left: Radius.circular(25),
