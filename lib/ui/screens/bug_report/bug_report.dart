@@ -557,24 +557,28 @@ class _BugReportScreenState extends State<BugReportScreen>
   }
 
   Widget buildGroupTile(String group) {
-    return ListTile(
-        title: Text("${groupTitles[group]} (${reportsByGroup[group]!.length})"),
-        trailing: const Icon(Icons.arrow_forward),
-        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
-        selected:
-            context.screenSize != ScreenSize.compact && activeGroup == group,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
-        selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
-        onTap: () => context.screenSize != ScreenSize.compact
-            ? setState(() => selectedGroup = group)
-            : Navigator.push(
-                context,
-                MaterialPageRoute(
-                    settings: RouteSettings(name: "/bug_reports_list"),
-                    builder: (context) => BugReportsListScreen(
-                          bugReportsList: reportsByGroup[group]!,
-                        ))));
+    return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 3),
+        child: ListTile(
+            title: Text(
+                "${groupTitles[group]} (${reportsByGroup[group]!.length})"),
+            trailing: const Icon(Icons.arrow_forward),
+            contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+            selected: context.screenSize != ScreenSize.compact &&
+                activeGroup == group,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
+            selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
+            onTap: () => context.screenSize != ScreenSize.compact
+                ? setState(() => selectedGroup = group)
+                : Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        settings: RouteSettings(name: "/bug_reports_list"),
+                        builder: (context) => BugReportsListScreen(
+                              bugReportsList: reportsByGroup[group]!,
+                            )))));
   }
 
   Widget buildReportsPane() {

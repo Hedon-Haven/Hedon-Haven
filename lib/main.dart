@@ -583,6 +583,10 @@ class ViewerAppState extends State<ViewerApp> {
                             Theme.of(context).colorScheme.surfaceContainerLow,
                         elevation: 0,
                         surfaceTintColor: Colors.transparent,
+                        tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 3),
+                        indicatorShape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
                         selectedIndex: _selectedIndex,
                         onDestinationSelected: onSelected,
                         children: [
@@ -598,6 +602,8 @@ class ViewerAppState extends State<ViewerApp> {
                 child: SafeArea(
                     child: NavigationRail(
                         backgroundColor: Colors.transparent,
+                        indicatorShape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
                         // Centered is easier to reach when holding a foldable/tablet
                         groupAlignment: 0,
                         labelType: NavigationRailLabelType.all,
