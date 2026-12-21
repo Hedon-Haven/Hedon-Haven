@@ -52,11 +52,9 @@ class _BugReportsListScreenState extends State<BugReportsListScreen> {
         appBar: AppBar(
             iconTheme:
                 IconThemeData(color: Theme.of(context).colorScheme.primary),
-            title: Text(
-                widget.scrapingReportMode
-                    ? "Scraping report"
-                    : "Included bug reports",
-                style: Theme.of(context).textTheme.headlineLarge)),
+            title: Text(widget.scrapingReportMode
+                ? "Scraping report"
+                : "Included bug reports")),
         floatingActionButtonLocation: widget.scrapingReportMode
             ? FloatingActionButtonLocation.centerFloat
             : null,

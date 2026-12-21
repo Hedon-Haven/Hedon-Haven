@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
@@ -14,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '/services/analytics_manager.dart' as analytics;
 import '/services/bug_report_manager.dart';
 import '/services/plugin_manager.dart';
+import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/utils/global_vars.dart';
@@ -47,11 +49,43 @@ class _BugReportScreenState extends State<BugReportScreen>
 
   Completer<void>? _appResumedCompleter;
 
+  /// Group shown in the split view
+  String? selectedGroup;
+
+  static const groupTitles = {
+    "app": "App bug reports",
+    "bundled": "Bundled plugin bug reports",
+    "thirdParty": "Third party plugin bug reports",
+  };
+
   late ({
     List<BugReport>? appReports,
     Map<String, List<BugReport>>? bundledPluginGroups,
     Map<String, List<BugReport>>? thirdPartyPluginGroups
   }) groupedBugReports;
+
+  /// Bug reports of every group that has any
+  Map<String, List<BugReport>> get reportsByGroup {
+    final bundled = groupedBugReports.bundledPluginGroups?.values
+            .expand((list) => list)
+            .toList() ??
+        [];
+    final thirdParty = groupedBugReports.thirdPartyPluginGroups?.values
+            .expand((list) => list)
+            .toList() ??
+        [];
+    return {
+      if (groupedBugReports.appReports?.isNotEmpty ?? false)
+        "app": groupedBugReports.appReports!,
+      if (bundled.isNotEmpty) "bundled": bundled,
+      if (thirdParty.isNotEmpty) "thirdParty": thirdParty,
+    };
+  }
+
+  /// The split view always shows one group
+  String? get activeGroup => reportsByGroup.containsKey(selectedGroup)
+      ? selectedGroup
+      : reportsByGroup.keys.firstOrNull;
 
   @override
   void initState() {
@@ -471,118 +505,97 @@ class _BugReportScreenState extends State<BugReportScreen>
 
   @override
   Widget build(BuildContext context) {
-    int totalAppReports = groupedBugReports.appReports?.length ?? 0;
-    int totalBundledPluginReports = groupedBugReports
-            .bundledPluginGroups?.values
-            .fold<int>(0, (sum, list) => sum + list.length) ??
-        0;
-    int totalThirdPartyPluginReports = groupedBugReports
-            .thirdPartyPluginGroups?.values
-            .fold<int>(0, (sum, list) => sum + list.length) ??
-        0;
     return PopScope(
         canPop: allowPop,
         onPopInvokedWithResult: (goingToPop, _) => handlePop(goingToPop),
-        child: Scaffold(
-            appBar: AppBar(
-              backgroundColor: Theme.of(context).colorScheme.surface,
-              title: Text(widget.unexpectedError
-                  ? "Unexpected error Bug Report"
-                  : "Bug Report"),
-            ),
-            body: SafeArea(
-                child: Padding(
-                    padding: const EdgeInsets.only(
-                        left: 20, right: 20, top: 10, bottom: 20),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                              child: SingleChildScrollView(
-                                  child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                Text("App info: ",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium),
-                                const SizedBox(height: 5),
-                                buildAppInfoField(),
-                                const SizedBox(height: 15),
-                                if (totalAppReports > 0)
-                                  ListTile(
-                                      title: Text(
-                                          "App bug reports ($totalAppReports)"),
-                                      trailing: const Icon(Icons.arrow_forward),
-                                      contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 5, vertical: 0),
-                                      onTap: () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              settings: RouteSettings(
-                                                  name: "/bug_reports_list"),
-                                              builder: (context) =>
-                                                  BugReportsListScreen(
-                                                    bugReportsList:
-                                                        groupedBugReports
-                                                            .appReports!,
-                                                  )))),
-                                if (totalBundledPluginReports > 0)
-                                  ListTile(
-                                      title: Text(
-                                          "Bundled plugin bug reports ($totalBundledPluginReports)"),
-                                      trailing: const Icon(Icons.arrow_forward),
-                                      contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 5, vertical: 0),
-                                      onTap: () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              settings: RouteSettings(
-                                                  name: "/bug_reports_list"),
-                                              builder: (context) =>
-                                                  BugReportsListScreen(
-                                                    bugReportsList:
-                                                        groupedBugReports
-                                                            .bundledPluginGroups!
-                                                            .values
-                                                            .expand(
-                                                                (list) => list)
-                                                            .toList(),
-                                                  )))),
-                                if (totalThirdPartyPluginReports > 0)
-                                  ListTile(
-                                      title: Text(
-                                          "Third party plugin bug reports ($totalThirdPartyPluginReports)"),
-                                      trailing: const Icon(Icons.arrow_forward),
-                                      contentPadding: EdgeInsets.symmetric(
-                                          horizontal: 5, vertical: 0),
-                                      onTap: () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                              settings: RouteSettings(
-                                                  name: "/bug_reports_list"),
-                                              builder: (context) =>
-                                                  BugReportsListScreen(
-                                                    bugReportsList:
-                                                        groupedBugReports
-                                                            .thirdPartyPluginGroups!
-                                                            .values
-                                                            .expand(
-                                                                (list) => list)
-                                                            .toList(),
-                                                  )))),
-                                const SizedBox(height: 10),
-                                Text("Additional details: ",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium),
-                                buildUserMessageField(),
-                              ]))),
-                          Padding(
-                              padding: EdgeInsets.only(top: 20),
-                              child: buildActionButtons())
-                        ])))));
+        child: context.screenSize == ScreenSize.compact
+            ? buildForm()
+            : Row(children: [
+                // Same split as the settings screen
+                SizedBox(
+                    width: min(MediaQuery.of(context).size.width / 2, 420),
+                    child: buildForm()),
+                Expanded(child: buildReportsPane())
+              ]));
+  }
+
+  Widget buildForm() {
+    return Scaffold(
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).colorScheme.surface,
+          title: Text(widget.unexpectedError
+              ? "Unexpected error Bug Report"
+              : "Bug Report"),
+        ),
+        body: SafeArea(
+            child: Padding(
+                padding: const EdgeInsets.only(
+                    left: 20, right: 20, top: 10, bottom: 20),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                          child: SingleChildScrollView(
+                              child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                            Text("App info: ",
+                                style: Theme.of(context).textTheme.titleMedium),
+                            const SizedBox(height: 5),
+                            buildAppInfoField(),
+                            const SizedBox(height: 15),
+                            ...reportsByGroup.keys.map(buildGroupTile),
+                            const SizedBox(height: 10),
+                            Text("Additional details: ",
+                                style: Theme.of(context).textTheme.titleMedium),
+                            buildUserMessageField(),
+                          ]))),
+                      Padding(
+                          padding: EdgeInsets.only(top: 20),
+                          child: buildActionButtons())
+                    ]))));
+  }
+
+  Widget buildGroupTile(String group) {
+    return ListTile(
+        title: Text("${groupTitles[group]} (${reportsByGroup[group]!.length})"),
+        trailing: const Icon(Icons.arrow_forward),
+        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+        selected:
+            context.screenSize != ScreenSize.compact && activeGroup == group,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
+        selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
+        onTap: () => context.screenSize != ScreenSize.compact
+            ? setState(() => selectedGroup = group)
+            : Navigator.push(
+                context,
+                MaterialPageRoute(
+                    settings: RouteSettings(name: "/bug_reports_list"),
+                    builder: (context) => BugReportsListScreen(
+                          bugReportsList: reportsByGroup[group]!,
+                        ))));
+  }
+
+  Widget buildReportsPane() {
+    // Same pane color as the settings screen
+    return Theme(
+        data: Theme.of(context).copyWith(
+            scaffoldBackgroundColor:
+                Theme.of(context).colorScheme.surfaceContainerLow,
+            appBarTheme: AppBarTheme(
+                backgroundColor:
+                    Theme.of(context).colorScheme.surfaceContainerLow)),
+        // Own navigator, so the list has no back button
+        child: activeGroup == null
+            ? const SizedBox()
+            : Navigator(
+                // New key per selection -> fresh navigator
+                key: ValueKey(activeGroup),
+                onGenerateRoute: (_) => MaterialPageRoute(
+                    settings: RouteSettings(name: "/bug_reports_list"),
+                    builder: (context) => BugReportsListScreen(
+                        bugReportsList: reportsByGroup[activeGroup]!))));
   }
 
   Widget buildAppInfoField() {
