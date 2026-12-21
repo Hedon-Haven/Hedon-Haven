@@ -40,111 +40,122 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             // Don't show back button
             automaticallyImplyLeading: false),
         body: SafeArea(
-            child: Padding(
-                padding: EdgeInsets.all(20),
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                          child: SingleChildScrollView(
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  spacing: 10,
-                                  children: [
-                            Container(
-                                width: double.infinity,
-                                padding: EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceVariant,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: SelectableText(
-                                    "Would you like to enable anonymous analytics to "
-                                    "help improve this app? All data is fully "
-                                    "anonymized before being sent, making it "
-                                    "impossible to identify any single user.",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium)),
-                            Container(
-                                width: double.infinity,
-                                padding: EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceVariant,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: SelectableText(
-                                    "These settings can be adjusted anytime in "
-                                    "Settings > Privacy.",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodyMedium)),
-                            Container(
-                                width: double.infinity,
-                                padding: EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Theme.of(context)
-                                      .colorScheme
-                                      .surfaceVariant,
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                                child: GestureDetector(
-                                    onTap: () => launchUrl(Uri.parse(
-                                        "https://docs.hedon-haven.top/analytics.md")),
-                                    child: Text(
-                                        "Read more: https://docs.hedon-haven.top/analytics.md",
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodyMedium))),
-                            ...buildAnalyticsOptions(),
-                          ]))),
-                      Row(children: [
-                        Align(
-                            alignment: Alignment.bottomLeft,
-                            child: ElevatedButton(
-                                style: TextButton.styleFrom(
-                                    backgroundColor: Theme.of(context)
-                                        .colorScheme
-                                        .surfaceVariant),
-                                onPressed: () => Navigator.of(context).pop(),
-                                child: Text("Back",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                            color: Theme.of(context)
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 700),
+                    child: Padding(
+                        padding: EdgeInsets.all(20),
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                  child: SingleChildScrollView(
+                                      child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          spacing: 10,
+                                          children: [
+                                    Container(
+                                        width: double.infinity,
+                                        padding: EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceVariant,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: SelectableText(
+                                            "Would you like to enable anonymous analytics to "
+                                            "help improve this app? All data is fully "
+                                            "anonymized before being sent, making it "
+                                            "impossible to identify any single user.",
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium)),
+                                    Container(
+                                        width: double.infinity,
+                                        padding: EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceVariant,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: SelectableText(
+                                            "These settings can be adjusted anytime in "
+                                            "Settings > Privacy.",
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyMedium)),
+                                    Container(
+                                        width: double.infinity,
+                                        padding: EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceVariant,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                        child: GestureDetector(
+                                            onTap: () => launchUrl(Uri.parse(
+                                                "https://docs.hedon-haven.top/analytics.md")),
+                                            child: Text(
+                                                "Read more: https://docs.hedon-haven.top/analytics.md",
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium))),
+                                    ...buildAnalyticsOptions(),
+                                  ]))),
+                              Row(children: [
+                                Align(
+                                    alignment: Alignment.bottomLeft,
+                                    child: ElevatedButton(
+                                        style: TextButton.styleFrom(
+                                            backgroundColor: Theme.of(context)
                                                 .colorScheme
-                                                .onSurfaceVariant)))),
-                        Spacer(),
-                        Align(
-                            alignment: Alignment.bottomRight,
-                            child: ElevatedButton(
-                                style: TextButton.styleFrom(
-                                    backgroundColor:
-                                        Theme.of(context).colorScheme.primary),
-                                onPressed: () => Navigator.push(
-                                    context,
-                                    PageTransition(
-                                        settings: RouteSettings(
-                                            name: "/onboarding_plugins_list"),
-                                        type: PageTransitionType
-                                            .rightToLeftJoined,
-                                        childCurrent: widget,
-                                        child: PluginsScreen(
-                                            partOfOnboarding: true))),
-                                child: Text("Next",
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .titleMedium
-                                        ?.copyWith(
-                                            color: Theme.of(context)
+                                                .surfaceVariant),
+                                        onPressed: () =>
+                                            Navigator.of(context).pop(),
+                                        child: Text("Back",
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .onSurfaceVariant)))),
+                                Spacer(),
+                                Align(
+                                    alignment: Alignment.bottomRight,
+                                    child: ElevatedButton(
+                                        style: TextButton.styleFrom(
+                                            backgroundColor: Theme.of(context)
                                                 .colorScheme
-                                                .onPrimary))))
-                      ])
-                    ]))));
+                                                .primary),
+                                        onPressed: () => Navigator.push(
+                                            context,
+                                            PageTransition(
+                                                settings: RouteSettings(
+                                                    name:
+                                                        "/onboarding_plugins_list"),
+                                                type: PageTransitionType
+                                                    .rightToLeftJoined,
+                                                childCurrent: widget,
+                                                child: PluginsScreen(
+                                                    partOfOnboarding: true))),
+                                        child: Text("Next",
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                    color: Theme.of(context)
+                                                        .colorScheme
+                                                        .onPrimary))))
+                              ])
+                            ]))))));
   }
 }

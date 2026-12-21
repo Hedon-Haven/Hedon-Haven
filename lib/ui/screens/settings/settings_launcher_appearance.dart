@@ -103,131 +103,150 @@ class _LauncherAppearanceScreenState extends State<LauncherAppearance> {
               : const Text("Launcher appearance"),
         ),
         body: SafeArea(
-            child: Column(children: [
-          Expanded(
-              child: SingleChildScrollView(
-                  child: FutureBuilder<String?>(
-                      future: sharedStorage
-                          .getString("appearance_launcher_appearance"),
-                      builder: (context, snapshot) {
-                        // Don't show anything until the future is done
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return const SizedBox();
-                        }
-                        return Padding(
-                            padding: const EdgeInsets.all(8),
-                            child: Column(
-                              children: [
-                                ListTile(
-                                    title: const Text("Hedon Haven"),
-                                    leading: CircleAvatar(
-                                        backgroundColor: Colors.white,
-                                        child: ClipOval(
-                                          child: Padding(
-                                            padding:
-                                                const EdgeInsets.all(20 * 0.20),
-                                            child: Image.asset(
-                                                "assets/launcher-icon/stock.png"),
-                                          ),
-                                        )),
-                                    onTap: () =>
-                                        handleOptionChange("Hedon Haven"),
-                                    trailing: Radio(
-                                      value: "Hedon Haven",
-                                      groupValue: snapshot.data!,
-                                      onChanged: handleOptionChange,
-                                    )),
-                                const SizedBox(height: 10),
-                                ListTile(
-                                    title: const Text("GSM Settings"),
-                                    leading: CircleAvatar(
-                                        backgroundColor: Colors.white,
-                                        child: ClipOval(
-                                          child: Padding(
-                                            padding:
-                                                const EdgeInsets.all(20 * 0.20),
-                                            child: Image.asset(
-                                                "assets/launcher-icon/fake_settings.png"),
-                                          ),
-                                        )),
-                                    onTap: () =>
-                                        handleOptionChange("GSM Settings"),
-                                    trailing: Radio(
-                                      value: "GSM Settings",
-                                      groupValue: snapshot.data!,
-                                      onChanged: handleOptionChange,
-                                    )),
-                                const SizedBox(height: 10),
-                                ListTile(
-                                  title: const Text("Reminders"),
-                                  leading: CircleAvatar(
-                                    backgroundColor:
-                                        const Color.fromARGB(255, 51, 181, 229),
-                                    child: ClipOval(
-                                      child: Padding(
-                                        padding:
-                                            const EdgeInsets.all(20 * 0.20),
-                                        child: Image.asset(
-                                            "assets/launcher-icon/reminders.png"),
-                                      ),
-                                    ),
-                                  ),
-                                  onTap: () => handleOptionChange("Reminders"),
-                                  trailing: Radio(
-                                    value: "Reminders",
-                                    groupValue: snapshot.data!,
-                                    onChanged: handleOptionChange,
-                                  ),
-                                )
-                              ],
-                            ));
-                      }))),
-          if (widget.partOfOnboarding)
-            Padding(
-                padding: EdgeInsets.all(12),
-                child: Row(children: [
-                  Align(
-                      alignment: Alignment.bottomLeft,
-                      child: ElevatedButton(
-                          style: TextButton.styleFrom(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.surfaceVariant),
-                          onPressed: () => Navigator.of(context).pop(),
-                          child: Text("Back",
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant)))),
-                  Spacer(),
-                  Align(
-                      alignment: Alignment.bottomRight,
-                      child: ElevatedButton(
-                          style: TextButton.styleFrom(
-                              backgroundColor:
-                                  Theme.of(context).colorScheme.primary),
-                          onPressed: () async {
-                            logger.i("Onboarding completed");
-                            await sharedStorage.setBool(
-                                "general_onboarding_completed", true);
-                            // Force redraw of main screen to exit onboarding
-                            globalSetState();
-                            // Go back to main screen
-                            await Navigator.pushNamedAndRemoveUntil(
-                                context, "/", (route) => false);
-                          },
-                          child: Text("Finish onboarding",
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onPrimary))))
-                ]))
-        ])));
+            child: Align(
+                alignment: Alignment.centerLeft,
+                child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                        maxWidth:
+                            widget.partOfOnboarding ? 700 : double.infinity),
+                    child: Column(children: [
+                      Expanded(
+                          child: SingleChildScrollView(
+                              child: FutureBuilder<String?>(
+                                  future: sharedStorage.getString(
+                                      "appearance_launcher_appearance"),
+                                  builder: (context, snapshot) {
+                                    // Don't show anything until the future is done
+                                    if (snapshot.connectionState ==
+                                        ConnectionState.waiting) {
+                                      return const SizedBox();
+                                    }
+                                    return Padding(
+                                        padding: const EdgeInsets.all(8),
+                                        child: Column(
+                                          children: [
+                                            ListTile(
+                                                title:
+                                                    const Text("Hedon Haven"),
+                                                leading: CircleAvatar(
+                                                    backgroundColor:
+                                                        Colors.white,
+                                                    child: ClipOval(
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(20 * 0.20),
+                                                        child: Image.asset(
+                                                            "assets/launcher-icon/stock.png"),
+                                                      ),
+                                                    )),
+                                                onTap: () => handleOptionChange(
+                                                    "Hedon Haven"),
+                                                trailing: Radio(
+                                                  value: "Hedon Haven",
+                                                  groupValue: snapshot.data!,
+                                                  onChanged: handleOptionChange,
+                                                )),
+                                            const SizedBox(height: 10),
+                                            ListTile(
+                                                title:
+                                                    const Text("GSM Settings"),
+                                                leading: CircleAvatar(
+                                                    backgroundColor:
+                                                        Colors.white,
+                                                    child: ClipOval(
+                                                      child: Padding(
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .all(20 * 0.20),
+                                                        child: Image.asset(
+                                                            "assets/launcher-icon/fake_settings.png"),
+                                                      ),
+                                                    )),
+                                                onTap: () => handleOptionChange(
+                                                    "GSM Settings"),
+                                                trailing: Radio(
+                                                  value: "GSM Settings",
+                                                  groupValue: snapshot.data!,
+                                                  onChanged: handleOptionChange,
+                                                )),
+                                            const SizedBox(height: 10),
+                                            ListTile(
+                                              title: const Text("Reminders"),
+                                              leading: CircleAvatar(
+                                                backgroundColor:
+                                                    const Color.fromARGB(
+                                                        255, 51, 181, 229),
+                                                child: ClipOval(
+                                                  child: Padding(
+                                                    padding:
+                                                        const EdgeInsets.all(
+                                                            20 * 0.20),
+                                                    child: Image.asset(
+                                                        "assets/launcher-icon/reminders.png"),
+                                                  ),
+                                                ),
+                                              ),
+                                              onTap: () => handleOptionChange(
+                                                  "Reminders"),
+                                              trailing: Radio(
+                                                value: "Reminders",
+                                                groupValue: snapshot.data!,
+                                                onChanged: handleOptionChange,
+                                              ),
+                                            )
+                                          ],
+                                        ));
+                                  }))),
+                      if (widget.partOfOnboarding)
+                        Padding(
+                            padding: EdgeInsets.all(12),
+                            child: Row(children: [
+                              Align(
+                                  alignment: Alignment.bottomLeft,
+                                  child: ElevatedButton(
+                                      style: TextButton.styleFrom(
+                                          backgroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .surfaceVariant),
+                                      onPressed: () =>
+                                          Navigator.of(context).pop(),
+                                      child: Text("Back",
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onSurfaceVariant)))),
+                              Spacer(),
+                              Align(
+                                  alignment: Alignment.bottomRight,
+                                  child: ElevatedButton(
+                                      style: TextButton.styleFrom(
+                                          backgroundColor: Theme.of(context)
+                                              .colorScheme
+                                              .primary),
+                                      onPressed: () async {
+                                        logger.i("Onboarding completed");
+                                        await sharedStorage.setBool(
+                                            "general_onboarding_completed",
+                                            true);
+                                        // Force redraw of main screen to exit onboarding
+                                        globalSetState();
+                                        // Go back to main screen
+                                        await Navigator.pushNamedAndRemoveUntil(
+                                            context, "/", (route) => false);
+                                      },
+                                      child: Text("Finish onboarding",
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .titleMedium
+                                              ?.copyWith(
+                                                  color: Theme.of(context)
+                                                      .colorScheme
+                                                      .onPrimary))))
+                            ]))
+                    ])))));
   }
 }

@@ -344,103 +344,121 @@ class _PluginsScreenState extends State<PluginsScreen> {
                     : const Text("Plugins"),
                 actions: buildAdditionalOptionsButton()),
             body: SafeArea(
-                child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: Column(children: [
-                      Expanded(
-                          child: ListView.builder(
-                        itemCount: _allPlugins.length,
-                        itemBuilder: (context, index) {
-                          PluginInterface plugin = _allPlugins[index];
-                          return OptionsSwitch(
-                              leadingWidget:
-                                  buildOptionsSwitchLeadingWidget(plugin),
-                              trailingWidget: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (_updatablePlugins.contains(plugin))
-                                      pluginCodeNameInProgress ==
-                                              plugin.codeName
-                                          ? CircularProgressIndicator()
-                                          : IconButton(
-                                              onPressed:
-                                                  pluginCodeNameInProgress !=
-                                                          null
-                                                      ? null
-                                                      : () =>
-                                                          showPluginUpdateDialog(
-                                                              plugin),
-                                              icon: Icon(
-                                                Icons.download,
-                                                color: Theme.of(context)
-                                                    .colorScheme
-                                                    .error,
-                                              )),
-                                    IconButton(
-                                        onPressed:
-                                            pluginCodeNameInProgress != null
-                                                ? null
-                                                : () {
-                                                    showDialog(
-                                                        context: context,
-                                                        builder: (BuildContext
-                                                                context) =>
-                                                            buildPluginOptions(
-                                                                plugin));
-                                                  },
-                                        icon: const Icon(Icons.settings))
-                                  ]),
-                              title: plugin.prettyName,
-                              subTitle: plugin.serviceUrl,
-                              switchState: _enabledPlugins.contains(plugin),
-                              nonInteractive:
-                                  pluginCodeNameInProgress != null ||
-                                      _failedPlugins.contains(plugin),
-                              reduceHorizontalBordersOnly: true,
-                              onToggled: (toggleValue) =>
-                                  _togglePlugin(plugin, toggleValue));
-                        },
-                      )),
-                      if (widget.partOfOnboarding)
-                        Padding(
-                            padding: EdgeInsets.all(12),
-                            child: Row(children: [
-                              Align(
-                                  alignment: Alignment.bottomLeft,
-                                  child: ElevatedButton(
-                                      style: TextButton.styleFrom(
-                                          backgroundColor: Theme.of(context)
-                                              .colorScheme
-                                              .surfaceVariant),
-                                      onPressed: () =>
-                                          Navigator.of(context).pop(),
-                                      child: Text("Back",
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onSurfaceVariant)))),
-                              Spacer(),
-                              Align(
-                                  alignment: Alignment.bottomRight,
-                                  child: ElevatedButton(
-                                      style: TextButton.styleFrom(
-                                          backgroundColor: Theme.of(context)
-                                              .colorScheme
-                                              .primary),
-                                      onPressed: () => handleNextButton(),
-                                      child: Text("Next",
-                                          style: Theme.of(context)
-                                              .textTheme
-                                              .titleMedium
-                                              ?.copyWith(
-                                                  color: Theme.of(context)
-                                                      .colorScheme
-                                                      .onPrimary))))
-                            ]))
-                    ])))));
+                child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                            maxWidth: widget.partOfOnboarding
+                                ? 700
+                                : double.infinity),
+                        child: Padding(
+                            padding: const EdgeInsets.all(8),
+                            child: Column(children: [
+                              Expanded(
+                                  child: ListView.builder(
+                                itemCount: _allPlugins.length,
+                                itemBuilder: (context, index) {
+                                  PluginInterface plugin = _allPlugins[index];
+                                  return OptionsSwitch(
+                                      leadingWidget:
+                                          buildOptionsSwitchLeadingWidget(
+                                              plugin),
+                                      trailingWidget: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (_updatablePlugins
+                                                .contains(plugin))
+                                              pluginCodeNameInProgress ==
+                                                      plugin.codeName
+                                                  ? CircularProgressIndicator()
+                                                  : IconButton(
+                                                      onPressed:
+                                                          pluginCodeNameInProgress !=
+                                                                  null
+                                                              ? null
+                                                              : () =>
+                                                                  showPluginUpdateDialog(
+                                                                      plugin),
+                                                      icon: Icon(
+                                                        Icons.download,
+                                                        color: Theme.of(context)
+                                                            .colorScheme
+                                                            .error,
+                                                      )),
+                                            IconButton(
+                                                onPressed:
+                                                    pluginCodeNameInProgress !=
+                                                            null
+                                                        ? null
+                                                        : () {
+                                                            showDialog(
+                                                                context:
+                                                                    context,
+                                                                builder: (BuildContext
+                                                                        context) =>
+                                                                    buildPluginOptions(
+                                                                        plugin));
+                                                          },
+                                                icon:
+                                                    const Icon(Icons.settings))
+                                          ]),
+                                      title: plugin.prettyName,
+                                      subTitle: plugin.serviceUrl,
+                                      switchState:
+                                          _enabledPlugins.contains(plugin),
+                                      nonInteractive:
+                                          pluginCodeNameInProgress != null ||
+                                              _failedPlugins.contains(plugin),
+                                      reduceHorizontalBordersOnly: true,
+                                      onToggled: (toggleValue) =>
+                                          _togglePlugin(plugin, toggleValue));
+                                },
+                              )),
+                              if (widget.partOfOnboarding)
+                                Padding(
+                                    padding: EdgeInsets.all(12),
+                                    child: Row(children: [
+                                      Align(
+                                          alignment: Alignment.bottomLeft,
+                                          child: ElevatedButton(
+                                              style: TextButton.styleFrom(
+                                                  backgroundColor:
+                                                      Theme.of(context)
+                                                          .colorScheme
+                                                          .surfaceVariant),
+                                              onPressed: () =>
+                                                  Navigator.of(context).pop(),
+                                              child: Text("Back",
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .titleMedium
+                                                      ?.copyWith(
+                                                          color: Theme.of(
+                                                                  context)
+                                                              .colorScheme
+                                                              .onSurfaceVariant)))),
+                                      Spacer(),
+                                      Align(
+                                          alignment: Alignment.bottomRight,
+                                          child: ElevatedButton(
+                                              style: TextButton.styleFrom(
+                                                  backgroundColor:
+                                                      Theme.of(context)
+                                                          .colorScheme
+                                                          .primary),
+                                              onPressed: () =>
+                                                  handleNextButton(),
+                                              child: Text("Next",
+                                                  style: Theme.of(context)
+                                                      .textTheme
+                                                      .titleMedium
+                                                      ?.copyWith(
+                                                          color:
+                                                              Theme.of(context)
+                                                                  .colorScheme
+                                                                  .onPrimary))))
+                                    ]))
+                            ])))))));
   }
 
   List<Widget> buildAdditionalOptionsButton() {
