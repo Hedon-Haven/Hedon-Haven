@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:audio_video_progress_bar/audio_video_progress_bar.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -381,55 +382,77 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             controller.pause();
           }
         },
-        // FIXME: Gesture works a bit inconsistently sometimes. Might need some velocity tweaks
-        child: GestureDetector(
-            // pass taps to elements below
-            behavior: HitTestBehavior.translucent,
-            onTap: showControlsOverlay,
-            onDoubleTapDown: (details) =>
-                _doubleTapPosition = details.localPosition,
-            onDoubleTap: () => handleDoubleTap(_videoWidth),
-            onVerticalDragUpdate: (details) {
-              setState(() {
-                dragOffsetY = (dragOffsetY + details.delta.dy).clamp(
-                  widget.isFullScreen ? 0.0 : -maxDrag,
-                  widget.isFullScreen ? maxDrag : 0.0,
-                );
-              });
+        child: MouseRegion(
+            cursor: !showControls && controller.value.isPlaying
+                ? SystemMouseCursors.none
+                : MouseCursor.defer,
+            onHover: (_) {
+              if (firstPlay) return;
+              if (!showControls) setState(() => showControls = true);
+              if (controller.value.isPlaying) hideControlsOverlay();
             },
-            onVerticalDragEnd: (details) {
-              final triggered = dragOffsetY.abs() >= maxDrag;
-              setState(() => dragOffsetY = 0.0);
-              if (triggered) widget.toggleFullScreen.call();
+            onExit: (_) {
+              if (controller.value.isPlaying && !showProgressThumbnail) {
+                setState(() => showControls = false);
+              }
             },
-            child: Center(
-                child: Stack(children: [
-              ClipRect(
-                  child: Transform.scale(
-                      scale: widget.isFullScreen
-                          ? 1.0 - (dragOffsetY.abs() / maxDrag) * 0.2
-                          : 1.0 + (dragOffsetY.abs() / maxDrag) * 0.2,
-                      alignment: Alignment.bottomCenter,
-                      child: LayoutBuilder(builder: (context, constraints) {
-                        _videoWidth = constraints.maxWidth;
-                        return Container(
-                            color: Colors.black,
-                            child: SizedBox(
-                                height: MediaQuery.of(context).orientation ==
-                                        Orientation.landscape
-                                    ? MediaQuery.of(context).size.height
-                                    : constraints.maxWidth * 9 / 16,
-                                child: videoPlayerException != null
-                                    ? buildErrorScreen()
-                                    : buildPlayerStack(constraints)));
-                      }))),
-              // overlay back button unless actively playing video
-              if (!controller.value.isInitialized ||
-                  showControls ||
-                  videoPlayerException != null)
-                Positioned(
-                    top: 0, left: 0, child: BackButton(color: Colors.white)),
-            ]))));
+            // FIXME: Gesture works a bit inconsistently sometimes. Might need some velocity tweaks
+            child: GestureDetector(
+                // pass taps to elements below
+                behavior: HitTestBehavior.translucent,
+                // Mouse clicks must not toggle the controls the hover already shows
+                onTapUp: (details) {
+                  if (details.kind != PointerDeviceKind.mouse) {
+                    showControlsOverlay();
+                  }
+                },
+                onDoubleTapDown: (details) =>
+                    _doubleTapPosition = details.localPosition,
+                onDoubleTap: () => handleDoubleTap(_videoWidth),
+                onVerticalDragUpdate: (details) {
+                  setState(() {
+                    dragOffsetY = (dragOffsetY + details.delta.dy).clamp(
+                      widget.isFullScreen ? 0.0 : -maxDrag,
+                      widget.isFullScreen ? maxDrag : 0.0,
+                    );
+                  });
+                },
+                onVerticalDragEnd: (details) {
+                  final triggered = dragOffsetY.abs() >= maxDrag;
+                  setState(() => dragOffsetY = 0.0);
+                  if (triggered) widget.toggleFullScreen.call();
+                },
+                child: Center(
+                    child: Stack(children: [
+                  ClipRect(
+                      child: Transform.scale(
+                          scale: widget.isFullScreen
+                              ? 1.0 - (dragOffsetY.abs() / maxDrag) * 0.2
+                              : 1.0 + (dragOffsetY.abs() / maxDrag) * 0.2,
+                          alignment: Alignment.bottomCenter,
+                          child: LayoutBuilder(builder: (context, constraints) {
+                            _videoWidth = constraints.maxWidth;
+                            return Container(
+                                color: Colors.black,
+                                child: SizedBox(
+                                    height:
+                                        MediaQuery.of(context).orientation ==
+                                                Orientation.landscape
+                                            ? MediaQuery.of(context).size.height
+                                            : constraints.maxWidth * 9 / 16,
+                                    child: videoPlayerException != null
+                                        ? buildErrorScreen()
+                                        : buildPlayerStack(constraints)));
+                          }))),
+                  // overlay back button unless actively playing video
+                  if (!controller.value.isInitialized ||
+                      showControls ||
+                      videoPlayerException != null)
+                    Positioned(
+                        top: 0,
+                        left: 0,
+                        child: BackButton(color: Colors.white)),
+                ])))));
   }
 
   Widget buildErrorScreen() {
