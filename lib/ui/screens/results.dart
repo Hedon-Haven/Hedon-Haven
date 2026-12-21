@@ -8,6 +8,7 @@ import '/services/plugin_manager.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
 import '/ui/screens/search.dart';
 import '/ui/screens/video_list.dart';
+import '/ui/utils/screen_size.dart';
 import '/utils/global_vars.dart';
 import '/utils/universal_formats.dart';
 import 'filters/filters.dart';
@@ -144,31 +145,40 @@ class _ResultsScreenState extends State<ResultsScreen> {
               titleSpacing: 0,
               title: Padding(
                   padding: const EdgeInsets.only(left: 15, bottom: 6, top: 1),
-                  child: GestureDetector(
-                    onTap: openSearch,
-                    child: Material(
-                      borderRadius: const BorderRadius.horizontal(
-                          left: Radius.circular(25),
-                          right: Radius.circular(25)),
-                      color: Theme.of(context).colorScheme.surfaceVariant,
-                      child: Row(children: [
-                        IconButton(
-                            icon: const Icon(Icons.arrow_back),
-                            onPressed: () => popAllScreens()),
-                        Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.only(right: 15),
-                            child: Text(
-                              widget.searchRequest.searchString,
-                              overflow: TextOverflow.clip,
-                              textAlign: TextAlign.left,
-                              style: const TextStyle(fontSize: 16),
+                  // Same width as the search overlay
+                  child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                              maxWidth: context.screenSize == ScreenSize.compact
+                                  ? double.infinity
+                                  : 700),
+                          child: GestureDetector(
+                            onTap: openSearch,
+                            child: Material(
+                              borderRadius: const BorderRadius.horizontal(
+                                  left: Radius.circular(25),
+                                  right: Radius.circular(25)),
+                              color:
+                                  Theme.of(context).colorScheme.surfaceVariant,
+                              child: Row(children: [
+                                IconButton(
+                                    icon: const Icon(Icons.arrow_back),
+                                    onPressed: () => popAllScreens()),
+                                Expanded(
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(right: 15),
+                                    child: Text(
+                                      widget.searchRequest.searchString,
+                                      overflow: TextOverflow.clip,
+                                      textAlign: TextAlign.left,
+                                      style: const TextStyle(fontSize: 16),
+                                    ),
+                                  ),
+                                ),
+                              ]),
                             ),
-                          ),
-                        ),
-                      ]),
-                    ),
-                  )),
+                          )))),
               actions: [
                 if (widget.loadingHandler.resultsBugReports.isNotEmpty &&
                     !isLoading)
