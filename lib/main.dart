@@ -574,27 +574,31 @@ class ViewerAppState extends State<ViewerApp> {
         size == ScreenSize.large
             ? SizedBox(
                 width: 280,
-                // Flat edges instead of the rounded corners of a modal drawer
-                child: DrawerTheme(
-                    data:
-                        DrawerThemeData(shape: const RoundedRectangleBorder()),
-                    child: NavigationDrawer(
-                        backgroundColor:
-                            Theme.of(context).colorScheme.surfaceContainerLow,
-                        elevation: 0,
-                        surfaceTintColor: Colors.transparent,
-                        tilePadding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 3),
-                        indicatorShape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                        selectedIndex: _selectedIndex,
-                        onDestinationSelected: onSelected,
-                        children: [
-                          const SizedBox(height: 12),
+                child: Material(
+                    color: Theme.of(context).colorScheme.surfaceContainerLow,
+                    child: SafeArea(
+                        child: ListView(
+                            padding: const EdgeInsets.all(12),
+                            children: [
                           for (final (i, d) in destinations.indexed)
-                            NavigationDrawerDestination(
-                                icon: icons[i], label: Text(d.label))
-                        ])))
+                            Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 3),
+                                child: ListTile(
+                                    leading: icons[i],
+                                    title: Text(d.label),
+                                    selected: i == _selectedIndex,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(10)),
+                                    selectedTileColor: Theme.of(context)
+                                        .colorScheme
+                                        .secondaryContainer,
+                                    selectedColor: Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer,
+                                    onTap: () => onSelected(i)))
+                        ]))))
             :
             // The color is outside SafeArea, so it also fills the insets
             Material(
