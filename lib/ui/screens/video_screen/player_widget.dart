@@ -464,13 +464,9 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             : const CircularProgressIndicator(color: Colors.white),
         // gray background to make buttons more visible when overlay is on
         OverlayWidget(
-          showControls: showControls,
-          child: Container(
-            width: double.infinity,
-            height: double.infinity,
-            color: Colors.black.withValues(alpha: 0.5),
-          ),
-        ),
+            showControls: showControls,
+            child: const SizedBox.expand(
+                child: ColoredBox(color: Colors.black45))),
         buildSkipWidget(constraints.maxWidth, constraints.maxHeight),
         OverlayWidget(
             showControls: showControls && !hidePlayControls,
