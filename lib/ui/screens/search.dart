@@ -161,75 +161,73 @@ class _SearchScreenState extends State<SearchScreen> {
             Theme.of(context).colorScheme.surfaceTint,
             3.0,
           ),
-          shape: Border(
-              bottom:
-                  BorderSide(color: Theme.of(context).colorScheme.onSurface)),
+          automaticallyImplyLeading: false,
           titleSpacing: 0.0,
-          title: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  controller: _controller,
-                  focusNode: _focusNode,
-                  // this only works on android
-                  enableSuggestions: !keyboardIncognitoMode,
-                  // on ios private mode is tied to autocorrect
-                  autocorrect: !keyboardIncognitoMode && Platform.isIOS,
-                  onChanged: (query) async {
-                    searchSuggestions =
-                        await searchHandler.getSearchSuggestions(query);
-                    widget.previousSearch =
-                        widget.previousSearch.copyWith(searchString: query);
-                    setState(() {});
-                  },
-                  onSubmitted: (query) async {
-                    widget.previousSearch =
-                        widget.previousSearch.copyWith(searchString: query);
-                    startSearchQuery(widget.previousSearch);
-                  },
-                  decoration: InputDecoration(
-                    hintText: 'Search...',
-                    contentPadding: const EdgeInsets.only(top: 11),
-                    border: InputBorder.none,
-                    suffixIcon: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          color: Theme.of(context).colorScheme.primary,
-                          onPressed: () {
-                            _controller.clear();
-                          },
-                          icon: const Icon(Icons.clear),
-                        ),
-                        IconButton(
-                          color: Theme.of(context).colorScheme.primary,
-                          onPressed: () {
-                            Navigator.of(context)
-                                .push(MaterialPageRoute(
-                                    settings:
-                                        RouteSettings(name: "/search_filter"),
-                                    builder: (context) => FilterScreen(
-                                        searchRequest: widget.previousSearch
-                                            .copyWith(
-                                                searchString:
-                                                    _controller.text))))
-                                .then((value) {
-                              if (value != null) {
-                                logger.i(
-                                    "Setting new filter settings: ${value.toMap()}");
-                                widget.previousSearch = value;
-                              }
-                            });
-                          },
-                          icon: const Icon(Icons.filter_alt),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          title: Row(children: [
+            Expanded(
+                // Same structure as the search bar on the results screen
+                child: Material(
+                    borderRadius: BorderRadius.circular(25),
+                    color: Theme.of(context).colorScheme.surfaceVariant,
+                    child: Row(children: [
+                      IconButton(
+                          icon: const Icon(Icons.arrow_back),
+                          onPressed: () => Navigator.pop(context)),
+                      Expanded(
+                          child: TextField(
+                        controller: _controller,
+                        focusNode: _focusNode,
+                        // this only works on android
+                        enableSuggestions: !keyboardIncognitoMode,
+                        // on ios private mode is tied to autocorrect
+                        autocorrect: !keyboardIncognitoMode && Platform.isIOS,
+                        onChanged: (query) async {
+                          searchSuggestions =
+                              await searchHandler.getSearchSuggestions(query);
+                          widget.previousSearch = widget.previousSearch
+                              .copyWith(searchString: query);
+                          setState(() {});
+                        },
+                        onSubmitted: (query) async {
+                          widget.previousSearch = widget.previousSearch
+                              .copyWith(searchString: query);
+                          startSearchQuery(widget.previousSearch);
+                        },
+                        decoration: const InputDecoration(
+                            hintText: 'Search...',
+                            border: InputBorder.none,
+                            isCollapsed: true),
+                      )),
+                      IconButton(
+                        color: Theme.of(context).colorScheme.primary,
+                        onPressed: () {
+                          _controller.clear();
+                        },
+                        icon: const Icon(Icons.clear),
+                      ),
+                      IconButton(
+                        color: Theme.of(context).colorScheme.primary,
+                        onPressed: () {
+                          Navigator.of(context)
+                              .push(MaterialPageRoute(
+                                  settings:
+                                      RouteSettings(name: "/search_filter"),
+                                  builder: (context) => FilterScreen(
+                                      searchRequest: widget.previousSearch
+                                          .copyWith(
+                                              searchString: _controller.text))))
+                              .then((value) {
+                            if (value != null) {
+                              logger.i(
+                                  "Setting new filter settings: ${value.toMap()}");
+                              widget.previousSearch = value;
+                            }
+                          });
+                        },
+                        icon: const Icon(Icons.filter_alt),
+                      ),
+                    ]))),
+          ]),
         ),
         body: Center(
           // null means error
