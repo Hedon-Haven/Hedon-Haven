@@ -166,33 +166,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Widget buildTile(SettingsEntry entry) {
     return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
-        child: ListTile(
-          title: Text(entry.title),
-          subtitle: Text(entry.subtitle),
-          leading: Badge(
-              isLabelVisible:
-                  entry.route == "/settings_plugins_list" && showPluginsBadge,
-              smallSize: 12,
-              alignment: AlignmentDirectional.centerEnd,
-              child: Icon(entry.icon)),
-          selected:
-              context.screenSize != ScreenSize.compact && selected == entry,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-          selectedTileColor: Theme.of(context).colorScheme.secondaryContainer,
-          selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
-          onTap: () => context.screenSize != ScreenSize.compact
-              ? setState(() {
-                  if (entry == selected) return;
-                  selected = entry;
-                  paneObserver = NavigatorPathObserver(
-                      parent: navigatorPathObserver, anchor: "settings");
-                })
-              : Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      settings: RouteSettings(name: entry.route),
-                      builder: (context) => entry.page)),
-        ));
+        // Own Material, so the tile color is painted inside the scrolled content and follows the overscroll stretch
+        child: Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              title: Text(entry.title),
+              subtitle: Text(entry.subtitle),
+              leading: Badge(
+                  isLabelVisible: entry.route == "/settings_plugins_list" &&
+                      showPluginsBadge,
+                  smallSize: 12,
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Icon(entry.icon)),
+              selected:
+                  context.screenSize != ScreenSize.compact && selected == entry,
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
+              selectedTileColor:
+                  Theme.of(context).colorScheme.secondaryContainer,
+              selectedColor: Theme.of(context).colorScheme.onSecondaryContainer,
+              onTap: () => context.screenSize != ScreenSize.compact
+                  ? setState(() {
+                      if (entry == selected) return;
+                      selected = entry;
+                      paneObserver = NavigatorPathObserver(
+                          parent: navigatorPathObserver, anchor: "settings");
+                    })
+                  : Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                          settings: RouteSettings(name: entry.route),
+                          builder: (context) => entry.page)),
+            )));
   }
 }
