@@ -90,154 +90,168 @@ class _FilterScreenState extends State<FilterScreen> {
             ]),
         body: SafeArea(
             child: SingleChildScrollView(
-          child: Column(children: [
-            OptionsTile(
-                title: "Sort by",
-                subtitle: sortingType,
-                options: const [
-                  "Relevance",
-                  "Upload date",
-                  "Views",
-                  "Rating",
-                  "Duration"
-                ],
-                selectedOption: sortingType,
-                onSelected: (value) {
-                  setState(() {
-                    sortingType = value;
-                  }); // Update the widget
-                }),
-            OptionsTile(
-                title: "Date range",
-                subtitle: dateRange,
-                options: const [
-                  "All time",
-                  "Last year",
-                  "Last month",
-                  "Last week",
-                  "Last day/Last 3 days/Latest"
-                  // aka last 3 days or latest on some websites
-                ],
-                selectedOption: dateRange,
-                onSelected: (value) {
-                  setState(() {
-                    dateRange = value;
-                  }); // Update the widget
-                }),
-            ListTile(
-                title: const Text("Categories"),
-                subtitle: const Text("Categories to be included/excluded"),
-                onTap: () {
-                  showToast("Categories are not yet implemented", context);
-                }),
-            ListTile(
-                title: const Text("Keywords"),
-                subtitle: const Text("Keywords to be included/excluded"),
-                onTap: () {
-                  showToast("Keywords are not yet implemented", context);
-                }),
-            Padding(
-                padding: const EdgeInsets.only(left: 16, right: 20),
-                child: Column(children: [
-                  Row(
-                      mainAxisSize: MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const SizedBox(width: 80, child: Text("Quality:")),
-                        Expanded(
-                            child: RangeSlider(
-                          min: 0,
-                          max: 8,
-                          divisions: 8,
-                          labels: RangeLabels(
-                            // display actual resolutions, not the slider values
-                            "${qualities[minQualityIndex.toInt()]}p",
-                            "${qualities[maxQualityIndex.toInt()]}p",
-                          ),
-                          values: RangeValues(minQualityIndex, maxQualityIndex),
-                          onChanged: (values) {
-                            setState(() {
-                              minQualityIndex = values.start;
-                              maxQualityIndex = values.end;
-                            });
-                          },
-                        ))
-                      ]),
-                  Row(
-                      mainAxisSize: MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const SizedBox(width: 80, child: Text("Duration:")),
-                        Expanded(
-                            child: RangeSlider(
-                          min: 0,
-                          max: 5,
-                          divisions: 5,
-                          labels: RangeLabels(
-                            // display actual resolutions, not the slider values
-                            // .toStringAsFixed(0) removes the .0 at the end
-                            "${(durationsInSeconds[minDurationIndex.toInt()] / 60).toStringAsFixed(0)} min",
-                            maxDurationIndex <= 4
-                                ? "${(durationsInSeconds[maxDurationIndex.toInt()] / 60).toStringAsFixed(0)} min"
-                                : "60+ min",
-                          ),
-                          values:
-                              RangeValues(minDurationIndex, maxDurationIndex),
-                          onChanged: (values) {
-                            setState(() {
-                              minDurationIndex = values.start;
-                              maxDurationIndex = values.end;
-                            });
-                          },
-                        ))
-                      ]),
-                  Row(
-                      mainAxisSize: MainAxisSize.max,
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        const SizedBox(width: 80, child: Text("FPS:")),
-                        Expanded(
-                            child: RangeSlider(
-                          min: 0,
-                          max: 60,
-                          divisions: 2,
-                          labels: RangeLabels(
-                            // display actual resolutions, not the slider values
-                            minFps == 0 ? "0/unknown fps" : "$minFps fps",
-                            maxFps == 60 ? "60+ fps" : "$maxFps fps",
-                          ),
-                          values: RangeValues(minFps, maxFps),
-                          onChanged: (values) {
-                            setState(() {
-                              minFps = values.start;
-                              maxFps = values.end;
-                            });
-                          },
-                        ))
-                      ]),
-                  OptionsSwitch(
-                      title: "Virtual reality",
-                      subTitle: "Include virtual reality videos",
-                      reduceBorders: true,
-                      nonInteractive: true,
-                      switchState: false,
-                      onToggled: (value) {
-                        showToast("VR is not yet implemented", context);
-                        //setState(() => virtualReality = false);
-                      }),
-                  OptionsSwitch(
-                      title: "Reverse order",
-                      subTitle: "Display results in reverse order",
-                      reduceBorders: true,
-                      nonInteractive: true,
-                      switchState: false,
-                      onToggled: (value) {
-                        showToast(
-                            "Reverse search is not yet implemented", context);
-                        //setState(() => reverseOrder = false);
-                      })
-                ])),
-          ]),
+          child: Align(
+              alignment: Alignment.centerLeft,
+              child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 700),
+                  child: Column(children: [
+                    OptionsTile(
+                        title: "Sort by",
+                        subtitle: sortingType,
+                        options: const [
+                          "Relevance",
+                          "Upload date",
+                          "Views",
+                          "Rating",
+                          "Duration"
+                        ],
+                        selectedOption: sortingType,
+                        onSelected: (value) {
+                          setState(() {
+                            sortingType = value;
+                          }); // Update the widget
+                        }),
+                    OptionsTile(
+                        title: "Date range",
+                        subtitle: dateRange,
+                        options: const [
+                          "All time",
+                          "Last year",
+                          "Last month",
+                          "Last week",
+                          "Last day/Last 3 days/Latest"
+                          // aka last 3 days or latest on some websites
+                        ],
+                        selectedOption: dateRange,
+                        onSelected: (value) {
+                          setState(() {
+                            dateRange = value;
+                          }); // Update the widget
+                        }),
+                    ListTile(
+                        title: const Text("Categories"),
+                        subtitle:
+                            const Text("Categories to be included/excluded"),
+                        onTap: () {
+                          showToast(
+                              "Categories are not yet implemented", context);
+                        }),
+                    ListTile(
+                        title: const Text("Keywords"),
+                        subtitle:
+                            const Text("Keywords to be included/excluded"),
+                        onTap: () {
+                          showToast(
+                              "Keywords are not yet implemented", context);
+                        }),
+                    Padding(
+                        padding: const EdgeInsets.only(left: 16, right: 20),
+                        child: Column(children: [
+                          Row(
+                              mainAxisSize: MainAxisSize.max,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                const SizedBox(
+                                    width: 80, child: Text("Quality:")),
+                                Expanded(
+                                    child: RangeSlider(
+                                  min: 0,
+                                  max: 8,
+                                  divisions: 8,
+                                  labels: RangeLabels(
+                                    // display actual resolutions, not the slider values
+                                    "${qualities[minQualityIndex.toInt()]}p",
+                                    "${qualities[maxQualityIndex.toInt()]}p",
+                                  ),
+                                  values: RangeValues(
+                                      minQualityIndex, maxQualityIndex),
+                                  onChanged: (values) {
+                                    setState(() {
+                                      minQualityIndex = values.start;
+                                      maxQualityIndex = values.end;
+                                    });
+                                  },
+                                ))
+                              ]),
+                          Row(
+                              mainAxisSize: MainAxisSize.max,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                const SizedBox(
+                                    width: 80, child: Text("Duration:")),
+                                Expanded(
+                                    child: RangeSlider(
+                                  min: 0,
+                                  max: 5,
+                                  divisions: 5,
+                                  labels: RangeLabels(
+                                    // display actual resolutions, not the slider values
+                                    // .toStringAsFixed(0) removes the .0 at the end
+                                    "${(durationsInSeconds[minDurationIndex.toInt()] / 60).toStringAsFixed(0)} min",
+                                    maxDurationIndex <= 4
+                                        ? "${(durationsInSeconds[maxDurationIndex.toInt()] / 60).toStringAsFixed(0)} min"
+                                        : "60+ min",
+                                  ),
+                                  values: RangeValues(
+                                      minDurationIndex, maxDurationIndex),
+                                  onChanged: (values) {
+                                    setState(() {
+                                      minDurationIndex = values.start;
+                                      maxDurationIndex = values.end;
+                                    });
+                                  },
+                                ))
+                              ]),
+                          Row(
+                              mainAxisSize: MainAxisSize.max,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                const SizedBox(width: 80, child: Text("FPS:")),
+                                Expanded(
+                                    child: RangeSlider(
+                                  min: 0,
+                                  max: 60,
+                                  divisions: 2,
+                                  labels: RangeLabels(
+                                    // display actual resolutions, not the slider values
+                                    minFps == 0
+                                        ? "0/unknown fps"
+                                        : "$minFps fps",
+                                    maxFps == 60 ? "60+ fps" : "$maxFps fps",
+                                  ),
+                                  values: RangeValues(minFps, maxFps),
+                                  onChanged: (values) {
+                                    setState(() {
+                                      minFps = values.start;
+                                      maxFps = values.end;
+                                    });
+                                  },
+                                ))
+                              ]),
+                          OptionsSwitch(
+                              title: "Virtual reality",
+                              subTitle: "Include virtual reality videos",
+                              reduceBorders: true,
+                              nonInteractive: true,
+                              switchState: false,
+                              onToggled: (value) {
+                                showToast("VR is not yet implemented", context);
+                                //setState(() => virtualReality = false);
+                              }),
+                          OptionsSwitch(
+                              title: "Reverse order",
+                              subTitle: "Display results in reverse order",
+                              reduceBorders: true,
+                              nonInteractive: true,
+                              switchState: false,
+                              onToggled: (value) {
+                                showToast(
+                                    "Reverse search is not yet implemented",
+                                    context);
+                                //setState(() => reverseOrder = false);
+                              })
+                        ])),
+                  ]))),
         )));
   }
 }
