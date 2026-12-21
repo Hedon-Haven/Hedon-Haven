@@ -54,7 +54,7 @@ class _BugReportScreenState extends State<BugReportScreen>
   }) groupedBugReports;
 
   @override
-  initState() {
+  void initState() {
     super.initState();
 
     WidgetsBinding.instance.addObserver(this);
