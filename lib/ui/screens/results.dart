@@ -53,12 +53,11 @@ class _ResultsScreenState extends State<ResultsScreen> {
       }
     });
 
-    // Refresh on desktop shortcut
+    // Handle desktop shortcuts
     refreshSubscription = desktopShortcutEvent.stream.listen((shortcut) {
-      if (shortcut == DesktopShortcut.refresh &&
-          (ModalRoute.of(context)?.isCurrent ?? false)) {
-        refreshResults();
-      }
+      if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+      if (shortcut == DesktopShortcut.refresh) refreshResults();
+      if (shortcut == DesktopShortcut.search) openSearch();
     });
   }
 

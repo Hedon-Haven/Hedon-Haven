@@ -93,12 +93,11 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     });
 
-    // Refresh on desktop shortcut
+    // Handle desktop shortcuts
     refreshSubscription = desktopShortcutEvent.stream.listen((shortcut) {
-      if (shortcut == DesktopShortcut.refresh &&
-          navigatorPathObserver.routeStack.lastOrNull == "home") {
-        refreshHomeScreen();
-      }
+      if (navigatorPathObserver.routeStack.lastOrNull != "home") return;
+      if (shortcut == DesktopShortcut.refresh) refreshHomeScreen();
+      if (shortcut == DesktopShortcut.search) openSearch();
     });
   }
 
