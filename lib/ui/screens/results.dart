@@ -142,43 +142,39 @@ class _ResultsScreenState extends State<ResultsScreen> {
         child: Scaffold(
             appBar: AppBar(
               automaticallyImplyLeading: false,
-              titleSpacing: 0,
-              title: Padding(
-                  padding: const EdgeInsets.only(left: 15, bottom: 6, top: 1),
-                  // Same width as the search overlay
-                  child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                              maxWidth: context.screenSize == ScreenSize.compact
-                                  ? double.infinity
-                                  : 700),
-                          child: GestureDetector(
-                            onTap: openSearch,
-                            child: Material(
-                              borderRadius: const BorderRadius.horizontal(
-                                  left: Radius.circular(25),
-                                  right: Radius.circular(25)),
-                              color:
-                                  Theme.of(context).colorScheme.surfaceVariant,
-                              child: Row(children: [
-                                IconButton(
-                                    icon: const Icon(Icons.arrow_back),
-                                    onPressed: () => popAllScreens()),
-                                Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.only(right: 15),
-                                    child: Text(
-                                      widget.searchRequest.searchString,
-                                      overflow: TextOverflow.clip,
-                                      textAlign: TextAlign.left,
-                                      style: const TextStyle(fontSize: 16),
-                                    ),
-                                  ),
+              titleSpacing: 15,
+              title: Align(
+                  alignment: Alignment.centerLeft,
+                  child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxWidth: context.screenSize == ScreenSize.compact
+                              ? double.infinity
+                              : 700),
+                      child: GestureDetector(
+                        onTap: openSearch,
+                        child: Material(
+                          borderRadius: const BorderRadius.horizontal(
+                              left: Radius.circular(25),
+                              right: Radius.circular(25)),
+                          color: Theme.of(context).colorScheme.surfaceVariant,
+                          child: Row(children: [
+                            IconButton(
+                                icon: const Icon(Icons.arrow_back),
+                                onPressed: () => popAllScreens()),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 15),
+                                child: Text(
+                                  widget.searchRequest.searchString,
+                                  overflow: TextOverflow.clip,
+                                  textAlign: TextAlign.left,
+                                  style: const TextStyle(fontSize: 16),
                                 ),
-                              ]),
+                              ),
                             ),
-                          )))),
+                          ]),
+                        ),
+                      ))),
               actions: [
                 if (widget.loadingHandler.resultsBugReports.isNotEmpty &&
                     !isLoading)
