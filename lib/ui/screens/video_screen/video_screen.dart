@@ -22,7 +22,6 @@ import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/ui/widgets/external_link_warning.dart';
 import '/ui/widgets/safe_image.dart';
-import '/ui/widgets/sliver_header.dart';
 import '/utils/global_vars.dart';
 import '/utils/universal_formats.dart';
 
@@ -589,9 +588,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                     child: CustomScrollView(
                       controller: screenScrollController,
                       slivers: [
-                        FloatingDynamicSliverHeader(
-                          backgroundColor:
-                              Theme.of(context).colorScheme.surface,
+                        SliverToBoxAdapter(
                           child: Column(
                             spacing: 5,
                             crossAxisAlignment: CrossAxisAlignment.start,

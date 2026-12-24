@@ -292,8 +292,7 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
   }
 
   Widget buildAuthorColumn() {
-    return FloatingDynamicSliverHeader(
-        backgroundColor: Theme.of(context).colorScheme.surface,
+    return SliverToBoxAdapter(
         // Large: centered with a max width
         child: Center(
             child: ConstrainedBox(
