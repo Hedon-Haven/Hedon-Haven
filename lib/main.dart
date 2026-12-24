@@ -6,11 +6,11 @@ import 'package:desktop_drop/desktop_drop.dart';
 import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:fvp/fvp.dart' as fvp;
 import 'package:material_ui/material_ui.dart';
 import 'package:receive_sharing_intent/receive_sharing_intent.dart';
 import 'package:rhttp/rhttp.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player_media_kit/video_player_media_kit.dart';
 import 'package:widgets_easier_privacy_guard/widgets_easier_privacy_guard.dart';
 
 import '/services/analytics_manager.dart';
@@ -38,12 +38,8 @@ import '/utils/global_vars.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Rhttp.init();
-  fvp.registerWith(
-    options: {
-      // fix audio cracking when seeking on Android
-      if (Platform.isAndroid) "player": {"audio.renderer": "AudioTrack"}
-    },
-  );
+  VideoPlayerMediaKit.ensureInitialized(
+      android: true, iOS: true, linux: true, windows: true, macOS: true);
   await initGlobalVars();
   logger.i("Initializing app v${packageInfo.version}");
   await setDefaultSettings();

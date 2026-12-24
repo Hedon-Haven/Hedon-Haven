@@ -6,10 +6,11 @@ list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   desktop_drop
   dynamic_color
-  fvp
+  media_kit_libs_windows_video
   quickjs_engine
   url_launcher_windows
   share_plus
+  media_kit_video
   widgets_easier_privacy_guard
 )
 
