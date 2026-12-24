@@ -92,10 +92,7 @@ class _AboutScreenState extends State<AboutScreen> {
                         }),
                     ListTile(
                       leading: const Icon(Icons.info),
-                      trailing: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                            backgroundColor:
-                                Theme.of(context).colorScheme.primary),
+                      trailing: FilledButton(
                         onPressed: () async {
                           if (Platform.isLinux ||
                               Platform.isMacOS ||
@@ -123,14 +120,7 @@ class _AboutScreenState extends State<AboutScreen> {
                             }
                           }
                         },
-                        child: Text("Check for update",
-                            style: Theme.of(context)
-                                .textTheme
-                                .labelLarge
-                                ?.copyWith(
-                                    color: Theme.of(context)
-                                        .colorScheme
-                                        .onPrimary)),
+                        child: const Text("Check for update"),
                       ),
                       title: const Text("Version"),
                       subtitle:
