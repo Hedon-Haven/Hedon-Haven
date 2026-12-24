@@ -102,6 +102,7 @@ class _AboutScreenState extends State<AboutScreen> {
                                 "Auto-updates not yet supported for ${Platform.operatingSystem}",
                                 context);
                           } else {
+                            showToast("Checking for update...", context);
                             try {
                               UpdateManager updateManager = UpdateManager();
                               if (await updateManager.updateAvailable() ==
