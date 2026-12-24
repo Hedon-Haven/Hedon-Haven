@@ -235,6 +235,7 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                     onPressed: () => createAuthorScreenBugReport())
               ]
             ]),
+        floatingActionButton: buildFAB(),
         body: SafeArea(
             child: loadingError != null
                 ? Center(
@@ -288,6 +289,25 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
                                   noListPadding: true,
                                   hideAuthors: true)
                             ])))));
+  }
+
+  Widget buildFAB() {
+    return ListenableBuilder(
+        listenable: scrollController,
+        builder: (context, _) => AnimatedScale(
+            // positions instead of offset, which asserts a single client
+            scale: scrollController.positions.any(
+                    (p) => p.pixels > MediaQuery.sizeOf(context).height / 2)
+                ? 1
+                : 0,
+            duration: const Duration(milliseconds: 200),
+            child: FloatingActionButton(
+                // No hero, since the video screen below has a FAB too
+                heroTag: null,
+                onPressed: () => scrollController.animateTo(0,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOut),
+                child: const Icon(Icons.arrow_upward))));
   }
 
   Widget buildAuthorColumn() {

@@ -515,6 +515,7 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
         backgroundColor: isFullScreen
             ? Colors.black
             : Theme.of(context).scaffoldBackgroundColor,
+        floatingActionButton: _buildFAB(),
         body: SafeArea(
             top: !isFullScreen,
             bottom: !isFullScreen,
@@ -549,6 +550,27 @@ class VideoPlayerScreenState extends State<VideoPlayerScreen> {
                         child: BackButton(
                             color: Theme.of(context).colorScheme.primary)),
                 ]))));
+  }
+
+  Widget _buildFAB() {
+    return ListenableBuilder(
+        listenable: screenScrollController,
+        builder: (context, _) => AnimatedScale(
+            scale: context.screenSize == ScreenSize.compact &&
+                    !isFullScreen &&
+                    !showCommentSection &&
+                    // positions instead of offset, which asserts a single client
+                    screenScrollController.positions.any(
+                        (p) => p.pixels > MediaQuery.sizeOf(context).height / 2)
+                ? 1
+                : 0,
+            duration: const Duration(milliseconds: 200),
+            child: FloatingActionButton(
+                heroTag: null,
+                onPressed: () => screenScrollController.animateTo(0,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeOut),
+                child: const Icon(Icons.arrow_upward))));
   }
 
   Widget _buildPlayer() {
