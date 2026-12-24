@@ -48,7 +48,8 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   Uint8List timelineProgressThumbnail = Uint8List(0);
   Uint8List emptyImage = Uint8List(0);
   double progressThumbnailPosition = 0.0;
-  Exception? videoPlayerException;
+  Object? videoPlayerError;
+  String? videoPlayerStackTrace;
   double dragOffsetY = 0.0;
 
   Offset _doubleTapPosition = Offset.zero;
@@ -105,7 +106,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
 
     if (widget.videoMetadata.virtualReality) {
       setState(
-          () => videoPlayerException = VirtualRealityNotSupportedException());
+          () => videoPlayerError = VirtualRealityNotSupportedException());
     }
 
     // Sort the available resolutions in ascending order
@@ -129,8 +130,9 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     }
     // Check if m3u8 links exist and display toast message
     if (widget.videoMetadata.m3u8Uris[selectedResolution] == null) {
-      setState(() => videoPlayerException =
-          Exception("Couldn't play video: M3U8 url not found"));
+      setState(() =>
+          videoPlayerError = "Couldn't play video: M3U8 url not found");
+      return;
     }
     initVideoController(widget.videoMetadata.m3u8Uris[selectedResolution]!);
   }
@@ -200,10 +202,18 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       }
 
       setState(() {});
+    }).catchError((Object e, StackTrace stackTrace) {
+      logger.e("Video player failed to initialize: $e");
+      if (mounted) {
+        setState(() {
+          videoPlayerError = e;
+          videoPlayerStackTrace = stackTrace.toString();
+        });
+      }
     });
 
     // video_player sometimes just silently fails to init
-    // -> add a timeout that will show an error to the user if the video fails to init in 15 seconds
+    // -> add a timeout that will show an error to the user
     Timer? errorTimeout;
     errorTimeout ??= Timer(const Duration(seconds: 10), () {
       if (!controller.value.isInitialized &&
@@ -211,9 +221,9 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
           controller.value.position == Duration.zero &&
           mounted) {
         logger.e("Video player initialization timed out");
-        setState(() => videoPlayerException =
-            Exception("Video player failed to initialize due to: "
-                "${controller.value.errorDescription ?? "Timeout error"}"));
+        setState(() => videoPlayerError =
+            "Video player failed to initialize due to: "
+                "${controller.value.errorDescription ?? "Timeout error"}");
       }
     });
 
@@ -224,9 +234,9 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       if (playerState.hasError && !playerState.isCompleted) {
         errorTimeout?.cancel();
         logger.e("Video playback error: ${playerState.errorDescription}");
-        setState(() => videoPlayerException =
-            Exception("Video player encountered error during playback: "
-                "${playerState.errorDescription ?? "Unknown playback error"}"));
+        setState(() => videoPlayerError =
+            "Video player encountered error during playback: "
+                "${playerState.errorDescription ?? "Unknown playback error"}");
         return;
       }
 
@@ -392,7 +402,8 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
           bugReportsList: [
             PluginBugReport(
               navigatorPath: navigatorPathObserver.currentPath,
-              error: videoPlayerException!,
+              error: videoPlayerError!,
+              stackTrace: videoPlayerStackTrace,
               pluginCodeName: widget.videoMetadata.plugin!.codeName,
               isBundledPlugin: widget.videoMetadata.plugin!.isBundledPlugin,
               debugObject: widget.videoMetadata.toMap(),
@@ -480,14 +491,14 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                                                 Orientation.landscape
                                             ? MediaQuery.of(context).size.height
                                             : constraints.maxWidth * 9 / 16,
-                                    child: videoPlayerException != null
+                                    child: videoPlayerError != null
                                         ? buildErrorScreen()
                                         : buildPlayerStack(constraints)));
                           }))),
                   // overlay back button unless actively playing video
                   if (!controller.value.isInitialized ||
                       showControls ||
-                      videoPlayerException != null)
+                      videoPlayerError != null)
                     Positioned(
                         top: 0,
                         left: 0,
