@@ -17,7 +17,6 @@ import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/alert_dialog.dart';
 import '/ui/widgets/external_link_warning.dart';
 import '/ui/widgets/safe_image.dart';
-import '/ui/widgets/sliver_header.dart';
 import '/utils/convert.dart';
 import '/utils/global_vars.dart';
 import '/utils/universal_formats.dart';
@@ -637,21 +636,20 @@ class _AuthorPageScreenState extends State<AuthorPageScreen> {
   }
 
   Widget buildVideoSuggestionsHeader() {
-    return FloatingDynamicSliverHeader(
-        pinned: true,
-        floating: false,
-        backgroundColor: Theme.of(context).colorScheme.surface,
-        child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            spacing: 10,
-            children: [
-              SizedBox(),
-              Text(
-                  "Videos from ${authorPage?.name} on ${authorPage?.plugin?.prettyName}"
-                  "${authorPage?.videosTotal != null ? " (total: ${authorPage?.videosTotal})" : ""}: ",
-                  style: Theme.of(context).textTheme.titleSmall),
-              SizedBox()
-            ]));
+    return PinnedHeaderSliver(
+        child: ColoredBox(
+            color: Theme.of(context).colorScheme.surface,
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 10,
+                children: [
+                  SizedBox(),
+                  Text(
+                      "Videos from ${authorPage?.name} on ${authorPage?.plugin?.prettyName}"
+                      "${authorPage?.videosTotal != null ? " (total: ${authorPage?.videosTotal})" : ""}: ",
+                      style: Theme.of(context).textTheme.titleSmall),
+                  SizedBox()
+                ])));
   }
 }

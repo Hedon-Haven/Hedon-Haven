@@ -10,7 +10,6 @@ import '/ui/utils/context_menu.dart';
 import '/ui/utils/screen_size.dart';
 import '/ui/utils/toast_notification.dart';
 import '/ui/widgets/safe_image.dart';
-import '/ui/widgets/sliver_header.dart';
 import '/utils/convert.dart';
 import '/utils/universal_formats.dart';
 
@@ -1009,10 +1008,9 @@ Widget buildComment(BuildContext context, VideoPlayerScreenState vps,
 List<Widget> buildVideoSuggestions(BuildContext context,
     VideoPlayerScreenState vps) {
   return [
-    FloatingDynamicSliverHeader(
-        pinned: true,
-        floating: false,
-        backgroundColor: Theme
+    PinnedHeaderSliver(
+        child: ColoredBox(
+        color: Theme
             .of(context)
             .colorScheme
             .surface,
@@ -1051,7 +1049,7 @@ List<Widget> buildVideoSuggestions(BuildContext context,
                         Icons.error_outline),
                     onPressed: () => vps.createSuggestionVideosBugReport())
               ]
-            ]))),
+            ])))),
     VideoList(
         videoList: vps.videoSuggestions,
         scrollController: vps.screenScrollController,

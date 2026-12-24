@@ -8,7 +8,6 @@ import '/services/loading_handler.dart';
 import '/services/plugin_manager.dart';
 import '/ui/screens/bug_report/bug_reports_list.dart';
 import '/ui/utils/screen_size.dart';
-import '/ui/widgets/sliver_header.dart';
 import '/utils/global_vars.dart';
 import '/utils/plugin_interface/plugin_interface.dart';
 import '/utils/universal_formats.dart';
@@ -224,9 +223,7 @@ class _HomeScreenState extends State<HomeScreen> {
               snapshot.data == null) {
             return const SliverToBoxAdapter();
           }
-          return FloatingDynamicSliverHeader(
-              pinned: false,
-              floating: false,
+          return SliverToBoxAdapter(
               child: Container(
                   margin:
                       const EdgeInsets.only(left: 10, right: 10, bottom: 10),
