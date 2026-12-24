@@ -87,7 +87,7 @@ class _ResultsScreenState extends State<ResultsScreen> {
   }
 
   void openSearch() {
-    if (context.screenSize != ScreenSize.compact) {
+    if (context.screenSize == ScreenSize.large) {
       SearchScreen.showOverlay(context, widget.searchRequest,
           alignLeft: true, showFilterButton: false);
       return;

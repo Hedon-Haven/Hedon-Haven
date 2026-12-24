@@ -135,7 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void openSearch() {
-    if (context.screenSize != ScreenSize.compact) {
+    if (context.screenSize == ScreenSize.large) {
       SearchScreen.showOverlay(context, UniversalSearchRequest());
       return;
     }
