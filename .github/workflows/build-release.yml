@@ -241,13 +241,7 @@ jobs:
           echo "Preparing flutter"
           flutter clean
           flutter pub get
-          
-          # Replace fvp plugin symlink with junction (libarchive workaround)
-          $fvpDir = (Get-ChildItem "$env:LOCALAPPDATA\Pub\Cache\hosted\pub.dev" -Filter "fvp-*" | Select-Object -First 1).FullName
-          $link = "$env:GITHUB_WORKSPACE\windows\flutter\ephemeral\.plugin_symlinks\fvp"
-          Remove-Item -LiteralPath $link -Force -Recurse
-          cmd /c mklink /J "$link" "$fvpDir"
-          
+
           echo "Building windows x64 release"
           flutter -v build windows --release
           
