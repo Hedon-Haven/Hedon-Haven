@@ -138,7 +138,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   @override
   void dispose() {
     // wait for pending initialization before disposing, to avoid
-    // "Cannot add event after closing" errors from fvp's native callbacks
+    // "Cannot add event after closing" errors from native callbacks
     controllerInitFuture?.whenComplete(controller.dispose) ??
         controller.dispose();
     shortcutSubscription.cancel();
@@ -154,7 +154,6 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
     logger.d("Old position: $oldPosition");
 
     // dispose controller once its init finishes, to avoid
-    // "Cannot add event after closing" errors from fvp
     final oldController = controller;
     final oldInitFuture = controllerInitFuture;
     oldInitFuture?.whenComplete(oldController.dispose) ??

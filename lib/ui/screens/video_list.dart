@@ -156,7 +156,6 @@ class _VideoListState extends State<VideoList> {
   }
 
   // dispose controller once its init finishes, to avoid
-  // "Cannot add event after closing" errors from fvp
   void _disposePreviewController() {
     final oldController = previewVideoController;
     final oldInitFuture = previewInitFuture;
