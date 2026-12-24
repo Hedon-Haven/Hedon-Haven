@@ -445,15 +445,25 @@ class _VideoListState extends State<VideoList> {
                               isLoadingResults || index >= videoList!.length,
                           child: LayoutBuilder(
                             builder: (context, constraints) {
-                              return IntrinsicHeight(
-                                  child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  buildImageWidgets(constraints, index),
-                                  buildDescription(index),
-                                ],
-                              ));
+                              return SizedBox(
+                                  // Set a constant height in non-compact mode
+                                  // to avoid columns displaying "out of sync"
+                                  height:
+                                      context.screenSize == ScreenSize.compact
+                                          ? null
+                                          : constraints.maxWidth * 9 / 16 +
+                                              MediaQuery.textScalerOf(context)
+                                                  .scale(110),
+                                  child: IntrinsicHeight(
+                                      child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      buildImageWidgets(constraints, index),
+                                      buildDescription(index),
+                                    ],
+                                  )));
                             },
                           ),
                         ))));
