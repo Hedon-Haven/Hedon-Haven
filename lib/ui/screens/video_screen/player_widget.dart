@@ -218,6 +218,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       }
     });
 
+    bool wasBuffering = false;
     controller.addListener(() {
       final playerState = controller.value;
 
@@ -228,6 +229,12 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             Exception("Video player encountered error during playback: "
                 "${playerState.errorDescription ?? "Unknown playback error"}"));
         return;
+      }
+
+      // rebuild to update the buffering spinner
+      if (playerState.isBuffering != wasBuffering) {
+        wasBuffering = playerState.isBuffering;
+        if (mounted) setState(() {});
       }
 
       // Cancel timeout if video starts playing or initializes
